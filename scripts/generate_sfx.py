@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Deterministic 22050 Hz 16-bit mono PCM WAV synthesizer for Meadow Sweep:
+Deterministic 22050 Hz 16-bit mono PCM WAV synthesizer for Meadow Minesweeper:
 - 16 cozy storybook SFX in app/src/main/assets/sfx/ peak-normalized to -1.0 dB.
 - 2 seamless 16.0s BGM loops in app/src/main/assets/music/ peak-normalized to -6.0 dB.
 """

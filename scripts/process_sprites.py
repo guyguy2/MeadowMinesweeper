@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Post-process Meadow Sweep storybook backdrops, full-bleed tiles, and #FF00FF chroma-keyed sprites:
+Post-process Meadow Minesweeper storybook backdrops, full-bleed tiles, and #FF00FF chroma-keyed sprites:
 - Backdrops -> 576x1024 RGB PNGs with gentle luminance polish
 - Full-bleed square tiles -> 128x128 RGB PNGs with subtle 2px tactile bevel
 - Isolated sprites -> Corner BFS alpha-cut + interior cutout + 2px despill + aspect-preserving PNG

@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "MeadowSweep"
+rootProject.name = "MeadowMinesweeper"
 include(":app")

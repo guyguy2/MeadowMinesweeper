@@ -1,17 +1,17 @@
-# Meadow Sweep - Cozy Storybook Minesweeper Design & Implementation Plan
+# Meadow Minesweeper - Cozy Storybook Minesweeper Design & Implementation Plan
 
 ## 1. Project Identity, Confirmed Decisions & Toolchain
 
-- **Title:** Meadow Sweep
-- **Repository Directory:** `/Users/guy/dev/android/games/meadow-sweep/`
-- **Package ID:** `com.happypuppy.meadowsweep`
+- **Title:** Meadow Minesweeper
+- **Repository Directory:** `/Users/guy/dev/android/games/meadow-minesweeper/`
+- **Package ID:** `com.happypuppy.meadowminesweeper`
 - **Engine & Language:** libGDX `1.14.2` (Kotlin, JVM `17` target)
 - **Confirmed Design & UI/UX Decisions:**
   1. **Theme & Bomb Replacement:** Cozy Meadow and Sleepy Bees. Zero bombs or explosions: players uncover lush grass mounds to bloom wildflowers while gently flagging napping bumblebees with flower signposts so they stay asleep.
   2. **Visual Art Style & Lighting:** Cozy Storybook Illustrated. High-resolution painted 2D sprites that stay razor-sharp at any zoom level, with a warm **Sunny Day Meadow** default palette and a **Twilight Garden** dark-mode toggle in Settings.
   3. **Gameplay Modes & Mechanics:** Classic+ Cozy Suite featuring three rectangular board presets (`Small Patch` 9x9, `Wildflower Field` 12x16, `Grand Meadow` 16x24), a deterministic `Daily Meadow` seeded by local date (`YYYY-MM-DD`), first-tap safe 3x3 clearing, a No-Guess logical solver board generator, cascading flower-bloom wave animations with ascending chimes, optional **Cozy Mode** helpers (`1` Honey Shield + `1` Firefly Hint per game), and **Pure Mode** toggle for purist best times.
   4. **Orientation & Touch Controls UX:** Portrait One-Handed + Smart Hybrid Controls (`sensorPortrait`, `540x960` virtual world via `ExtendViewport`), featuring a bottom thumb bar with a Reveal/Flag segmented toggle pill, Firefly Hint button, Honey Shield badge, Fit View button, configurable Long-Press quick-flag, Tap-to-Chord on satisfied numbers, and smooth pinch-to-zoom / 1-finger pan on larger boards.
-  5. **Name & Repository:** Meadow Sweep under `/Users/guy/dev/android/games/meadow-sweep/`.
+  5. **Name & Repository:** Meadow Minesweeper under `/Users/guy/dev/android/games/meadow-minesweeper/`.
 - **Build & Google Play Compliance:**
   - Android Gradle Plugin `9.5.2` (built-in Kotlin; do not apply `org.jetbrains.kotlin.android`), Gradle `9.9.2`, Gradle daemon pinned to JDK 21 via `gradle/gradle-daemon-jvm.properties`
   - `minSdk = 26`, `compileSdk = 36`, `targetSdk = 36` (enforced by release variant policy gate)
@@ -21,7 +21,7 @@
   - Zero `INTERNET` permission in `AndroidManifest.xml` (100% offline-first, no ads, no analytics, no telemetry)
   - Workspace compliance: MIT `LICENSE` (`Copyright (c) 2026 guyguy2`), `AGENTS.md` + `CLAUDE.md -> AGENTS.md` symlink, and shared skills synced via:
     ```bash
-    bash /Users/guy/dev/android/android-hub/scripts/sync-skills.sh --repo /Users/guy/dev/android/games/meadow-sweep
+    bash /Users/guy/dev/android/android-hub/scripts/sync-skills.sh --repo /Users/guy/dev/android/games/meadow-minesweeper
     ```
 - **Orientation & Viewport Geometry:**
   - Orientation: `sensorPortrait`
@@ -36,11 +36,11 @@
 
 ## 2. Gameplay Mechanics & Pure-Kotlin Simulation (`sim/`)
 
-All game rules, solver logic, state transitions, and persistence codecs live in 100% pure Kotlin under `app/src/main/java/com/happypuppy/meadowsweep/sim/` with zero `android.*` or `com.badlogic.gdx.*` imports so `./gradlew :app:testDebugUnitTest` executes deterministically on the JVM in under a second.
+All game rules, solver logic, state transitions, and persistence codecs live in 100% pure Kotlin under `app/src/main/java/com/happypuppy/meadowminesweeper/sim/` with zero `android.*` or `com.badlogic.gdx.*` imports so `./gradlew :app:testDebugUnitTest` executes deterministically on the JVM in under a second.
 
 ### 2.1 Theme Element Mapping
 
-| Classic Minesweeper | Meadow Sweep Equivalent | Visual & Audio Behavior |
+| Classic Minesweeper | Meadow Minesweeper Equivalent | Visual & Audio Behavior |
 |---|---|---|
 | Covered tile | Lush Grass Mound | Textured clover/grass tuft tile (`tile_grass_hidden_a/b`) with subtle breathing hover/press response |
 | Mine | Sleepy Bumblebee | Plump napping bee curled up (`bee_sleeping`); waking one plays comical startled wiggle + buzz (`bee_startled`) |
@@ -275,7 +275,7 @@ y = 0    +------------------------------------------+
 
 ### 5.3 Option A Screens & Modals
 
-- **`INTRO` (~1.1 s tap-to-skip):** Uses `StartupSplashController` with Happy Puppy mascot (`puppy_logo_w_word.png`), `"HAPPY PUPPY APPS PRESENTS"`, `"MEADOW SWEEP"`, subtle progress bar, and `"TAP TO SKIP"`, matching Android 12+ system splash polarity.
+- **`INTRO` (~1.1 s tap-to-skip):** Uses `StartupSplashController` with Happy Puppy mascot (`puppy_logo_w_word.png`), `"HAPPY PUPPY APPS PRESENTS"`, `"MEADOW MINESWEEPER"`, subtle progress bar, and `"TAP TO SKIP"`, matching Android 12+ system splash polarity.
 - **`READY` (Title & Mode Picker):** Cozy title card featuring Sunny/Twilight theme badge, 4 selectable mode cards (`Small Patch 9x9`, `Wildflower Field 12x16`, `Grand Meadow 16x24`, `Daily Meadow` with today's status & streak), **Cozy Mode / Pure Mode** segmented switch, Resume saved board CTA (when an unfinished board is saved), primary `PLAY` button, plus `Settings` and `About` icon buttons.
 - **`PAUSED`:** Centered Option A modal card (`radius = 16`, max width `420`) with `RESUME`, `RESTART`, `SETTINGS`, and `MAIN MENU` (returning to menu mid-board preserves or confirms cleanly).
 - **`VICTORY` & `GAME_OVER`:** Summary stats (Clear Time, Best Time + `"NEW BEST!"` pill, Bees Flagged, Medals earned), `PLAY AGAIN`, `CHANGE BOARD`, and `MAIN MENU`.
@@ -283,7 +283,7 @@ y = 0    +------------------------------------------+
   - **Audio & Feel:** Sound Effects, Music, Haptics
   - **Visuals:** Theme (`Sunny Day` / `Twilight Garden`), Reduced Motion
   - **Controls:** Long-Press Speed (`Fast 220ms` / `Normal 320ms` / `Off`), Tap-to-Chord (`On` / `Off`)
-  - **Data & Support:** Reset Best Times (opens confirmation modal with `Cancel` as safe default), About Meadow Sweep
+  - **Data & Support:** Reset Best Times (opens confirmation modal with `Cancel` as safe default), About Meadow Minesweeper
 - **`ABOUT`:** App title, dynamically resolved `versionName (versionCode)`, 1-line tagline, `"Offline-first - No data collected"` trust pill, Privacy Policy link, MIT License note, and `"HappyPuppyApps"` branding badge.
 
 ---
@@ -291,7 +291,7 @@ y = 0    +------------------------------------------+
 ## 6. Kotlin + libGDX Architecture & Package Tree
 
 ```text
-/Users/guy/dev/android/games/meadow-sweep/
+/Users/guy/dev/android/games/meadow-minesweeper/
 ├── AGENTS.md
 ├── CLAUDE.md -> AGENTS.md
 ├── LICENSE                                  # MIT License (Copyright (c) 2026 guyguy2)
@@ -319,9 +319,9 @@ y = 0    +------------------------------------------+
         │   │   ├── sfx/                     # 14 normalized WAV SFX
         │   │   └── sprites/                 # Backdrops, grass/soil tiles, flowers, bees, icons
         │   ├── res/                         # Adaptive launcher icon + splash_branding_happy_puppy.webp
-        │   └── java/com/happypuppy/meadowsweep/
+        │   └── java/com/happypuppy/meadowminesweeper/
         │       ├── AndroidLauncher.kt       # installSplashScreen(), edge-to-edge bars, ANIMATOR_DURATION_SCALE
-        │       ├── MeadowSweepGdxGame.kt    # ApplicationAdapter, ExtendViewport(540, 960), lifecycle & dispose()
+        │       ├── MeadowMinesweeperGdxGame.kt    # ApplicationAdapter, ExtendViewport(540, 960), lifecycle & dispose()
         │       ├── sim/                     # 100% PURE KOTLIN (zero android.* / gdx.* imports)
         │       │   ├── MeadowModels.kt      # Presets, CellState, BoardCell, GamePhase, ActionMode, Events
         │       │   ├── LogicalSolver.kt     # Single-cell + coupled subset-subtraction solver + hints
@@ -344,7 +344,7 @@ y = 0    +------------------------------------------+
         │       │   └── MeadowAudioController.kt # Cooldown SFX pool, bloom scale chimes, BGM switcher, haptics
         │       └── data/
         │           └── MeadowRepository.kt  # Corruption-safe libGDX Preferences persistence
-        └── test/java/com/happypuppy/meadowsweep/
+        └── test/java/com/happypuppy/meadowminesweeper/
             ├── sim/
             │   ├── NoGuessGeneratorTest.kt
             │   ├── LogicalSolverTest.kt
@@ -359,14 +359,14 @@ y = 0    +------------------------------------------+
 - Always call `GameUiPrimitives.enableAlphaBlend()` (`Gdx.gl.glEnable(GL20.GL_BLEND)`) before blended `ShapeRenderer` passes after `SpriteBatch.end()`.
 - Pre-allocate `Vector2`, `Rectangle`, `Color`, `GlyphLayout`, and a fixed `ParticlePool` (`64` petal/sparkle slots) at startup so `render()` performs zero heap allocations per frame.
 - Enable mipmaps (`TextureFilter.MipMapLinearLinear` minification, `TextureFilter.Linear` magnification) on storybook illustrated sprites so tiles stay crisp across `0.7x..2.4x` zoom levels.
-- Dispose every `Texture`, `BitmapFont`, `SpriteBatch`, `ShapeRenderer`, `Sound`, and `Music` resource inside `MeadowSweepGdxGame.dispose()`.
+- Dispose every `Texture`, `BitmapFont`, `SpriteBatch`, `ShapeRenderer`, `Sound`, and `Music` resource inside `MeadowMinesweeperGdxGame.dispose()`.
 
 ---
 
 ## 7. Phased Implementation & Verification Plan
 
 ### Phase 1: Repository Scaffold, Pure-Kotlin Simulation & JVM Unit Tests
-1. Create `/Users/guy/dev/android/games/meadow-sweep/` with Gradle `9.9.2`, AGP `9.5.2`, JDK 21 daemon (`gradle-daemon-jvm.properties`), libGDX `1.14.2`, `targetSdk = 36`, `:app:copyAndroidNatives`, `useLegacyPackaging = false`, R8 + `proguard-rules.pro`, `AGENTS.md`, `CLAUDE.md -> AGENTS.md`, MIT `LICENSE`, and sync shared skills.
+1. Create `/Users/guy/dev/android/games/meadow-minesweeper/` with Gradle `9.9.2`, AGP `9.5.2`, JDK 21 daemon (`gradle-daemon-jvm.properties`), libGDX `1.14.2`, `targetSdk = 36`, `:app:copyAndroidNatives`, `useLegacyPackaging = false`, R8 + `proguard-rules.pro`, `AGENTS.md`, `CLAUDE.md -> AGENTS.md`, MIT `LICENSE`, and sync shared skills.
 2. Implement `sim/` (`MeadowModels.kt`, `LogicalSolver.kt`, `NoGuessBoardGenerator.kt`, `MeadowSimulation.kt`, `MeadowSaveCodec.kt`), `ui/MeadowTheme.kt`, and `ui/MeadowLayout.kt` with zero Android/libGDX imports.
 3. Write `>= 30` deterministic JVM unit tests covering:
    - First-tap `3x3` safe clearing across all 4 presets (`9x9`, `12x16`, `16x24`, `DAILY_MEADOW`)
@@ -388,7 +388,7 @@ y = 0    +------------------------------------------+
 1. Implement `MeadowSprites.kt`, `BoardCameraController.kt`, and `MeadowWorldRenderer.kt` (`ScissorStack` clipping, wave-bloom interpolation, pooled petal/firefly particles, `GL_BLEND` hygiene, zero per-frame allocations).
 2. Implement `MeadowInputController.kt` (bottom bar, tap, configurable long-press with radial progress cue, chord, drag pan, 2-finger pinch cancellation, modal pointer isolation, Back key handling).
 3. Implement `MeadowAudioController.kt` (cooldown SFX pooling, ascending cascade chimes, dual-theme music switcher, haptics, `ReducedMotion` gate).
-4. Implement `GameUiPrimitives.kt`, `StartupSplashController.kt`, `MeadowHudAndModals.kt`, `MeadowRepository.kt`, `MeadowSweepGdxGame.kt`, and `AndroidLauncher.kt`.
+4. Implement `GameUiPrimitives.kt`, `StartupSplashController.kt`, `MeadowHudAndModals.kt`, `MeadowRepository.kt`, `MeadowMinesweeperGdxGame.kt`, and `AndroidLauncher.kt`.
 
 ### Phase 4: Full Verification Gate, Emulator Smoke Test & Documentation
 1. Run full Gradle verification:
@@ -398,7 +398,7 @@ y = 0    +------------------------------------------+
    ```
 2. Verify `16 KB` ELF page alignment (`align 2**14` or `2**16`) on every `lib/arm64-v8a/*.so` entry in `app-release.apk` via `llvm-objdump -p`.
 3. Install and exercise the release build on `Pixel_10` (`-s emulator-5564`):
-   - Measure cold start via `adb -s emulator-5564 shell am start -W -n com.happypuppy.meadowsweep/.AndroidLauncher`
+   - Measure cold start via `adb -s emulator-5564 shell am start -W -n com.happypuppy.meadowminesweeper/.AndroidLauncher`
    - Exercise `INTRO` tap-to-skip, `READY` preset selection, `Small Patch` gameplay (reveal cascade, long-press flag, chord, Honey Shield, Firefly Hint), `Grand Meadow` pinch-zoom/pan + Fit View, `Twilight Garden` theme switch, `PAUSED` + auto-pause on `HOME`, `VICTORY`, `SETTINGS`, and `ABOUT`
    - Verify clean `logcat` (zero crashes, ANRs, or OpenGL errors), `2.0x` readability/contrast, and capture verified screenshots in `screenshots/`
-4. Write `README.md` with screenshot gallery, mechanics overview, build instructions, and `[MIT](LICENSE)` link, then initialize local git inside `/Users/guy/dev/android/games/meadow-sweep` and commit all verified files locally (no remote push and no Play publish).
+4. Write `README.md` with screenshot gallery, mechanics overview, build instructions, and `[MIT](LICENSE)` link, then initialize local git inside `/Users/guy/dev/android/games/meadow-minesweeper` and commit all verified files locally (no remote push and no Play publish).

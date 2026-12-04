@@ -1,4 +1,4 @@
-# Meadow Sweep
+# Meadow Minesweeper
 
 A cozy, offline-first storybook Minesweeper game built with Kotlin and libGDX `1.14.2` for Android. Uncover sunlit grass mounds to bloom wildflowers while gently flagging napping bumblebees with flower signposts.
 
@@ -28,12 +28,12 @@ A cozy, offline-first storybook Minesweeper game built with Kotlin and libGDX `1
 
 ## Architecture
 
-- `app/src/main/java/com/happypuppy/meadowsweep/sim/`: 100% pure-Kotlin simulation (`MeadowModels`, `LogicalSolver`, `NoGuessBoardGenerator`, `MeadowSimulation`, `MeadowSaveCodec`) with zero Android or libGDX imports.
-- `app/src/main/java/com/happypuppy/meadowsweep/ui/`: Pure-Kotlin `MeadowTheme` (WCAG contrast verified), `MeadowLayout`, and `StartupSplashController`, plus libGDX `GameUiPrimitives` and `MeadowHudAndModals`.
-- `app/src/main/java/com/happypuppy/meadowsweep/render/`: `MeadowSprites`, `BoardCameraController`, and zero-GC `MeadowWorldRenderer` (`ScissorStack` clipping, staggered bloom animations, pooled particles).
-- `app/src/main/java/com/happypuppy/meadowsweep/input/`: `MeadowInputController` (modal pointer isolation, tap/chord/long-press/pan/pinch, Android Back key).
-- `app/src/main/java/com/happypuppy/meadowsweep/audio/`: `MeadowAudioController` (cooldown-throttled WAV SFX, ascending pentatonic bloom chimes, dual-theme BGM loops, haptics).
-- `app/src/main/java/com/happypuppy/meadowsweep/data/`: Corruption-safe `MeadowRepository` backed by libGDX `Preferences`.
+- `app/src/main/java/com/happypuppy/meadowminesweeper/sim/`: 100% pure-Kotlin simulation (`MeadowModels`, `LogicalSolver`, `NoGuessBoardGenerator`, `MeadowSimulation`, `MeadowSaveCodec`) with zero Android or libGDX imports.
+- `app/src/main/java/com/happypuppy/meadowminesweeper/ui/`: Pure-Kotlin `MeadowTheme` (WCAG contrast verified), `MeadowLayout`, and `StartupSplashController`, plus libGDX `GameUiPrimitives` and `MeadowHudAndModals`.
+- `app/src/main/java/com/happypuppy/meadowminesweeper/render/`: `MeadowSprites`, `BoardCameraController`, and zero-GC `MeadowWorldRenderer` (`ScissorStack` clipping, staggered bloom animations, pooled particles).
+- `app/src/main/java/com/happypuppy/meadowminesweeper/input/`: `MeadowInputController` (modal pointer isolation, tap/chord/long-press/pan/pinch, Android Back key).
+- `app/src/main/java/com/happypuppy/meadowminesweeper/audio/`: `MeadowAudioController` (cooldown-throttled WAV SFX, ascending pentatonic bloom chimes, dual-theme BGM loops, haptics).
+- `app/src/main/java/com/happypuppy/meadowminesweeper/data/`: Corruption-safe `MeadowRepository` backed by libGDX `Preferences`.
 
 ## Build & Verification
 
