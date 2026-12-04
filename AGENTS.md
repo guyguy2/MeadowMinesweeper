@@ -1,26 +1,15 @@
-# Meadow Minesweeper - Repository AGENTS.md
+# Meadow Minesweeper - AGENTS.md
 
-Repo-specific contract for **Meadow Minesweeper** (`com.happypuppy.meadowminesweeper`). Workspace rules in `/Users/guy/dev/android/AGENTS.md` and `/Users/guy/dev/android/games/AGENTS.md` also apply; this file takes precedence for Meadow Minesweeper decisions.
+Repo-specific contract for **Meadow Minesweeper**. Workspace rules in [../AGENTS.md](../AGENTS.md) also apply.
 
-## Identity & Stack
+## Identity
 - **Package ID:** `com.happypuppy.meadowminesweeper`
-- **Engine:** libGDX `1.14.2` (Kotlin, JVM `17` target), AGP `9.5.2` (built-in Kotlin; never apply `org.jetbrains.kotlin.android`), Gradle `9.9.2` (daemon pinned to JDK 21 in `gradle/gradle-daemon-jvm.properties`)
-- **SDK Floor:** `minSdk = 26`, `compileSdk = 36`, `targetSdk = 36`
-- **Viewport & Orientation:** `sensorPortrait` with `ExtendViewport(540f, 960f)` (Y-up world coordinates; backdrops scaled with cover aspect)
-- **Permissions:** Zero `INTERNET` permission. 100% offline-first, no ads, no analytics, no telemetry.
+- **Stack:** libGDX (Kotlin, JVM 17); `minSdk = 26`, `compileSdk = 36`, `targetSdk = 36`; `sensorPortrait` (`ExtendViewport(540f, 960f)`, Y-up); zero `INTERNET` permission
 
-## Architecture & Pure-Kotlin Rules
-- `app/src/main/java/com/happypuppy/meadowminesweeper/sim/`, `ui/MeadowTheme.kt`, `ui/MeadowLayout.kt`, and `ui/StartupSplashController.kt` MUST have zero `android.*` or `com.badlogic.gdx.*` imports so `./gradlew :app:testDebugUnitTest` executes deterministically on the JVM.
-- `SpriteBatch.end()` disables `GL_BLEND`. Always call `GameUiPrimitives.enableAlphaBlend()` before blended `ShapeRenderer` passes.
+## Architecture & Invariants
+- `sim/`, `ui/MeadowTheme.kt`, `ui/MeadowLayout.kt`, and `ui/StartupSplashController.kt` MUST have zero `android.*` or `com.badlogic.gdx.*` imports so JVM unit tests run deterministically.
 - Flush/end active `SpriteBatch` or `ShapeRenderer` batches before `ScissorStack.pushScissors()` and `ScissorStack.popScissors()`.
-- Keep `render()` allocation-free using pre-allocated scratch objects and fixed particle pools, and dispose every `Texture`, `BitmapFont`, `SpriteBatch`, `ShapeRenderer`, `Sound`, and `Music` in `dispose()`.
+- Preserve core gameplay & UX invariants: deferred first-tap `3x3` safe clearing, deterministic no-guess `LogicalSolver` / `NoGuessBoardGenerator`, Cozy vs Pure mode, and Sunny Day / Twilight themes with WCAG `>= 4.5:1` contrast.
 
-## Build, Test & Emulator Commands
-- Run Gradle with Android Studio JBR:
-  ```bash
-  JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" \
-    ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleRelease
-  ```
-- Target `Pixel_10` explicitly on port `5564` (`-s emulator-5564`), never bare `adb`, never physical phones.
-- Verify 16 KB ELF alignment (`align 2**14` or `2**16`) on `lib/arm64-v8a/*.so` inside release APK/AABs.
-- Never use emojis or em dashes (U+2014) in code, comments, commit messages, or docs. Never push to remote or publish to Play without explicit approval.
+## Build & Verify
+See [README.md](README.md) (`emulator-5564` for `Pixel_10`).
