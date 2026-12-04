@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Daisy petals centered inside 66dp adaptive safe zone -->
+    <path
+        android:fillColor="#FFFDF5"
+        android:pathData="M54,24 C58,24 60,34 54,42 C48,34 50,24 54,24 Z" />
+    <path
+        android:fillColor="#FFFDF5"
+        android:pathData="M54,84 C58,84 60,74 54,66 C48,74 50,84 54,84 Z" />
+    <path
+        android:fillColor="#FFFDF5"
+        android:pathData="M24,54 C24,50 34,48 42,54 C34,60 24,58 24,54 Z" />
+    <path
+        android:fillColor="#FFFDF5"
+        android:pathData="M84,54 C84,50 74,48 66,54 C74,60 84,58 84,54 Z" />
+    <path
+        android:fillColor="#F7F2DF"
+        android:pathData="M33,33 C36,30 44,36 46,46 C36,44 30,36 33,33 Z" />
+    <path
+        android:fillColor="#F7F2DF"
+        android:pathData="M75,33 C78,36 72,44 62,46 C64,36 72,30 75,33 Z" />
+    <path
+        android:fillColor="#F7F2DF"
+        android:pathData="M33,75 C30,72 36,64 46,62 C44,72 36,78 33,75 Z" />
+    <path
+        android:fillColor="#F7F2DF"
+        android:pathData="M75,75 C72,78 64,72 62,62 C72,64 78,72 75,75 Z" />
+    <!-- Sunny golden flower center -->
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M54,41 A13,13 0 1,0 54,67 A13,13 0 1,0 54,41 Z" />
+    <!-- Cute bumblebee stripes accent -->
+    <path
+        android:fillColor="#3B2718"
+        android:pathData="M48,49 L60,49 L60,52 L48,52 Z" />
+    <path
+        android:fillColor="#3B2718"
+        android:pathData="M47,55 L61,55 L61,58 L47,58 Z" />
+</vector>
