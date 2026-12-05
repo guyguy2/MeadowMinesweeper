@@ -111,7 +111,7 @@ class MeadowLayoutTest {
         )
         assertInteractiveGroup(
             "AboutModal",
-            listOf(MeadowLayout.aboutPrivacyRect, MeadowLayout.aboutCloseRect),
+            listOf(MeadowLayout.aboutRateRect, MeadowLayout.aboutPrivacyRect, MeadowLayout.aboutCloseRect),
         )
     }
 

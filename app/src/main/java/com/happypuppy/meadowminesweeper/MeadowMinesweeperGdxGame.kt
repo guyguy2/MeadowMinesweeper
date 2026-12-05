@@ -41,6 +41,7 @@ import kotlin.random.Random
 class MeadowMinesweeperGdxGame(
     private val buildInfo: AppBuildInfo,
     private val onOpenPrivacyPolicy: () -> Unit = {},
+    private val onRateApp: () -> Unit = {},
     private val onFirstFrameRendered: () -> Unit = {},
 ) : ApplicationAdapter(), MeadowInputController.GameUiCallbacks {
 
@@ -438,6 +439,10 @@ class MeadowMinesweeperGdxGame(
 
     override fun openPrivacyPolicy() {
         onOpenPrivacyPolicy()
+    }
+
+    override fun openRateApp() {
+        onRateApp()
     }
 
     override fun toggleSound() {

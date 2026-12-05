@@ -50,6 +50,7 @@ class MeadowInputController(
         fun closeResetConfirm()
         fun confirmResetBestTimes()
         fun openPrivacyPolicy()
+        fun openRateApp()
         fun toggleSound()
         fun toggleMusic()
         fun toggleHaptics()
@@ -465,6 +466,10 @@ class MeadowInputController(
                 }
             }
             ActiveModal.ABOUT -> when {
+                MeadowLayout.aboutRateRect.contains(wx, wy) -> {
+                    host.onUiClick()
+                    host.openRateApp()
+                }
                 MeadowLayout.aboutPrivacyRect.contains(wx, wy) -> {
                     host.onUiClick()
                     host.openPrivacyPolicy()

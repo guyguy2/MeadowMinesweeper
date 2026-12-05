@@ -102,6 +102,7 @@ object MeadowLayout {
 
     // ABOUT modal
     val aboutCard = LayoutRect(48f, 136f, 444f, 688f)
+    val aboutRateRect = LayoutRect(80f, 356f, 380f, 58f)
     val aboutPrivacyRect = LayoutRect(80f, 280f, 380f, 58f)
     val aboutCloseRect = LayoutRect(80f, 188f, 380f, 62f)
 }

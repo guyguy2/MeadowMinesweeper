@@ -722,6 +722,7 @@ class MeadowHudAndModals(
         GameUiPrimitives.drawModalBackdropAndCard(shapes, leftX, bottomY, worldW, worldH, MeadowLayout.aboutCard, colors, colors.accentPrimary)
         GameUiPrimitives.enableAlphaBlend()
         shapes.begin(ShapeRenderer.ShapeType.Filled)
+        GameUiPrimitives.drawCard(shapes, MeadowLayout.aboutRateRect, colors.surfaceCardElevated, colors.borderSubtle, 12f, 1.5f)
         GameUiPrimitives.drawCard(shapes, MeadowLayout.aboutPrivacyRect, colors.surfaceCardElevated, colors.borderSubtle, 12f, 1.5f)
         GameUiPrimitives.drawCard(shapes, MeadowLayout.aboutCloseRect, colors.accentPrimary, colors.accentPrimary, 12f, 2f)
         shapes.end()
@@ -745,6 +746,7 @@ class MeadowHudAndModals(
         GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "Offline-first - No data collected", c.centerX, c.top - 314f, 0.38f, colors.accentHoney)
         GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "MIT License - HappyPuppyApps", c.centerX, c.top - 352f, 0.36f, colors.textSecondary)
 
+        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "RATE ON PLAY", MeadowLayout.aboutRateRect.centerX, MeadowLayout.aboutRateRect.centerY, 0.44f, colors.accentHoney)
         GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "PRIVACY POLICY", MeadowLayout.aboutPrivacyRect.centerX, MeadowLayout.aboutPrivacyRect.centerY, 0.44f, colors.textPrimary)
         GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "CLOSE", MeadowLayout.aboutCloseRect.centerX, MeadowLayout.aboutCloseRect.centerY, 0.48f, colors.textOnAccentPrimary)
         batch.end()

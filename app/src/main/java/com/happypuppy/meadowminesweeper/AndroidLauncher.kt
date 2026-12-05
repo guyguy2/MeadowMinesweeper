@@ -37,6 +37,7 @@ class AndroidLauncher : AndroidApplication() {
             MeadowMinesweeperGdxGame(
                 buildInfo = readBuildInfo(),
                 onOpenPrivacyPolicy = { openExternalUrl(MeadowMinesweeperGdxGame.PRIVACY_POLICY_URL) },
+                onRateApp = { openPlayStore() },
                 onFirstFrameRendered = { firstFrameRendered = true },
             ),
             config,
@@ -72,6 +73,22 @@ class AndroidLauncher : AndroidApplication() {
                     View.SYSTEM_UI_FLAG_FULLSCREEN or
                     View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
                 )
+        }
+    }
+
+    private fun openPlayStore() {
+        runOnUiThread {
+            val marketIntent = Intent(
+                Intent.ACTION_VIEW,
+                Uri.parse("market://details?id=$packageName"),
+            ).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            try {
+                startActivity(marketIntent)
+            } catch (_: ActivityNotFoundException) {
+                openExternalUrl("https://play.google.com/store/apps/details?id=$packageName")
+            }
         }
     }
 
