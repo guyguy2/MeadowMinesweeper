@@ -1,0 +1,4 @@
+Initial release of Meadow Minesweeper (1.0.0):
+- No-guess puzzle generator across Small Patch (9x9), Wildflower Field (12x16), Grand Meadow (16x24), and Daily Meadow
+- Cozy Mode (Honey Shield and Firefly Hint) and Pure Mode with separate best-time tracking
+- Sunny Day and Twilight Garden themes, meadow music, bloom chimes, and customizable touch controls
