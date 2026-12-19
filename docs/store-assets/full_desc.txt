@@ -1,5 +1,7 @@
 Meadow Minesweeper turns classic logic puzzles into a peaceful wildflower garden. Uncover sunlit grass mounds to bloom daisies, tulips, lavender, and buttercups while gently marking napping bumblebees with flower signposts.
 
+100% offline-first and ad-free - no ads, no accounts, and no internet required.
+
 Built from the ground up with no-guess board generation and zero harsh explosions, every puzzle is logically solvable from your very first tap.
 
 COZY NO-GUESS PUZZLES
