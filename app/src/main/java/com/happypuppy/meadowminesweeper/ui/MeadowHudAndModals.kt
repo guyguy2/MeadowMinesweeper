@@ -719,9 +719,11 @@ class MeadowHudAndModals(
         buildInfo: AppBuildInfo,
         colors: ThemeGdxColors,
     ) {
-        GameUiPrimitives.drawModalBackdropAndCard(shapes, leftX, bottomY, worldW, worldH, MeadowLayout.aboutCard, colors, colors.accentPrimary)
+        val c = MeadowLayout.aboutCard
+        GameUiPrimitives.drawModalBackdropAndCard(shapes, leftX, bottomY, worldW, worldH, c, colors, colors.accentPrimary)
         GameUiPrimitives.enableAlphaBlend()
         shapes.begin(ShapeRenderer.ShapeType.Filled)
+        GameUiPrimitives.drawRoundedRectFilled(shapes, c.centerX - 156f, c.top - 328f, 312f, 28f, 14f, colors.surfaceCardElevated)
         GameUiPrimitives.drawCard(shapes, MeadowLayout.aboutRateRect, colors.surfaceCardElevated, colors.borderSubtle, 12f, 1.5f)
         GameUiPrimitives.drawCard(shapes, MeadowLayout.aboutPrivacyRect, colors.surfaceCardElevated, colors.borderSubtle, 12f, 1.5f)
         GameUiPrimitives.drawCard(shapes, MeadowLayout.aboutCloseRect, colors.accentPrimary, colors.accentPrimary, 12f, 2f)
@@ -729,7 +731,6 @@ class MeadowHudAndModals(
 
         batch.begin()
         batch.setColor(1f, 1f, 1f, 1f)
-        val c = MeadowLayout.aboutCard
         batch.draw(sprites.happyPuppyLogo, c.centerX - 66f, c.top - 168f, 132f, 132f)
         GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "MEADOW MINESWEEPER", c.centerX, c.top - 200f, 0.50f, colors.textPrimary)
         GameUiPrimitives.drawCenteredText(
@@ -743,8 +744,8 @@ class MeadowHudAndModals(
             colors.accentPrimary,
         )
         GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "Cozy no-guess wildflower minesweeper", c.centerX, c.top - 274f, 0.38f, colors.textSecondary)
-        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "Offline-first - No data collected", c.centerX, c.top - 314f, 0.38f, colors.accentHoney)
-        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "MIT License - HappyPuppyApps", c.centerX, c.top - 352f, 0.36f, colors.textSecondary)
+        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "Offline - Ad-free - No data collected", c.centerX, c.top - 314f, 0.38f, colors.accentHoney)
+        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "MIT License - Happy Puppy Apps", c.centerX, c.top - 352f, 0.36f, colors.textSecondary)
 
         GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "RATE ON PLAY", MeadowLayout.aboutRateRect.centerX, MeadowLayout.aboutRateRect.centerY, 0.44f, colors.accentHoney)
         GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "PRIVACY POLICY", MeadowLayout.aboutPrivacyRect.centerX, MeadowLayout.aboutPrivacyRect.centerY, 0.44f, colors.textPrimary)
