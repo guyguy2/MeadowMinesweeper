@@ -152,7 +152,7 @@ class MeadowHudAndModals(
             text = sim.beesRemaining.toString(),
             leftX = beeR.x + 50f,
             centerY = beeR.centerY,
-            scale = 0.54f,
+            scale = MeadowTypography.HUD_COUNTER,
             color = colors.textPrimary,
         )
 
@@ -165,41 +165,41 @@ class MeadowHudAndModals(
             text = "${formatTime(sim.elapsedSeconds)}  $modeTag",
             centerX = timeR.centerX,
             centerY = timeR.centerY,
-            scale = 0.46f,
+            scale = MeadowTypography.HUD_TIMER,
             color = colors.textPrimary,
         )
 
         // Bottom Reveal / Flag icons & labels
         val revR = MeadowLayout.revealTabRect
-        batch.draw(sprites.flowerDaisy, revR.x + 8f, revR.centerY - 14f, 28f, 28f)
+        batch.draw(sprites.flowerDaisy, revR.x + 12f, revR.centerY - 13f, 26f, 26f)
         GameUiPrimitives.drawLeftText(
             batch = batch,
             font = sprites.font,
             layout = layout,
             text = "REVEAL",
-            leftX = revR.x + 40f,
+            leftX = revR.x + 44f,
             centerY = revR.centerY,
-            scale = 0.42f,
+            scale = MeadowTypography.HUD_ACTION,
             color = if (revealActive) colors.textOnAccentPrimary else colors.textPrimary,
         )
 
         val flgR = MeadowLayout.flagTabRect
-        batch.draw(sprites.markerFlag, flgR.x + 10f, flgR.centerY - 14f, 28f, 28f)
+        batch.draw(sprites.markerFlag, flgR.x + 12f, flgR.centerY - 13f, 26f, 26f)
         GameUiPrimitives.drawLeftText(
             batch = batch,
             font = sprites.font,
             layout = layout,
             text = "FLAG",
-            leftX = flgR.x + 44f,
+            leftX = flgR.x + 46f,
             centerY = flgR.centerY,
-            scale = 0.42f,
+            scale = MeadowTypography.HUD_ACTION,
             color = if (!revealActive) colors.textOnAccentDanger else colors.textPrimary,
         )
 
         // Hint button icon + count
         val hR = MeadowLayout.hintButtonRect
         batch.setColor(1f, 1f, 1f, if (hintReady) 1f else 0.35f)
-        batch.draw(sprites.iconFirefly, hR.centerX - 18f, hR.y + 20f, 34f, 34f)
+        batch.draw(sprites.iconFirefly, hR.centerX - 15f, hR.y + 26f, 30f, 30f)
         batch.setColor(1f, 1f, 1f, 1f)
         GameUiPrimitives.drawCenteredText(
             batch = batch,
@@ -208,14 +208,14 @@ class MeadowHudAndModals(
             text = if (sim.cozyMode) "${sim.hintsRemaining}" else "-",
             centerX = hR.centerX,
             centerY = hR.y + 13f,
-            scale = 0.36f,
+            scale = MeadowTypography.HUD_BADGE_COUNT,
             color = if (hintReady) colors.textPrimary else colors.textSecondary,
         )
 
         // Shield pill icon + count
         val sR = MeadowLayout.shieldBadgeRect
         batch.setColor(1f, 1f, 1f, if (shieldReady) 1f else 0.35f)
-        batch.draw(sprites.iconHoneyJar, sR.centerX - 17f, sR.y + 20f, 34f, 34f)
+        batch.draw(sprites.iconHoneyJar, sR.centerX - 15f, sR.y + 26f, 30f, 30f)
         batch.setColor(1f, 1f, 1f, 1f)
         GameUiPrimitives.drawCenteredText(
             batch = batch,
@@ -224,14 +224,14 @@ class MeadowHudAndModals(
             text = if (sim.cozyMode) "${sim.honeyShieldsRemaining}" else "-",
             centerX = sR.centerX,
             centerY = sR.y + 13f,
-            scale = 0.36f,
+            scale = MeadowTypography.HUD_BADGE_COUNT,
             color = if (shieldReady) colors.textPrimary else colors.textSecondary,
         )
 
         // Fit View button
         val fR = MeadowLayout.fitViewButtonRect
         batch.setColor(1f, 1f, 1f, if (fitActive) 1f else 0.40f)
-        batch.draw(sprites.iconFitView, fR.centerX - 16f, fR.y + 20f, 32f, 32f)
+        batch.draw(sprites.iconFitView, fR.centerX - 15f, fR.y + 26f, 30f, 30f)
         batch.setColor(1f, 1f, 1f, 1f)
         GameUiPrimitives.drawCenteredText(
             batch = batch,
@@ -240,7 +240,7 @@ class MeadowHudAndModals(
             text = "FIT",
             centerX = fR.centerX,
             centerY = fR.y + 13f,
-            scale = 0.34f,
+            scale = MeadowTypography.HUD_FIT_LABEL,
             color = if (fitActive) colors.textPrimary else colors.textSecondary,
         )
         batch.end()
@@ -336,15 +336,14 @@ class MeadowHudAndModals(
 
         batch.begin()
         batch.setColor(1f, 1f, 1f, 1f)
-        val card = MeadowLayout.readyCard
         GameUiPrimitives.drawLeftText(
             batch,
             sprites.font,
             layout,
             "MEADOW MINESWEEPER",
-            card.x + 24f,
-            card.top - 44f,
-            0.48f,
+            MeadowLayout.readyHeaderLeftX,
+            MeadowLayout.readyTitleY,
+            MeadowTypography.TITLE_READY,
             colors.textPrimary,
         )
         GameUiPrimitives.drawLeftText(
@@ -352,9 +351,9 @@ class MeadowHudAndModals(
             sprites.font,
             layout,
             "Cozy No-Guess Wildflower Puzzle",
-            card.x + 24f,
-            card.top - 78f,
-            0.38f,
+            MeadowLayout.readyHeaderLeftX,
+            MeadowLayout.readySubtitleY,
+            MeadowTypography.SUBTITLE,
             colors.textSecondary,
         )
 
@@ -365,7 +364,7 @@ class MeadowHudAndModals(
             "SET",
             MeadowLayout.settingsIconRect.centerX,
             MeadowLayout.settingsIconRect.centerY,
-            0.36f,
+            MeadowTypography.ICON_BUTTON_TEXT,
             colors.textPrimary,
         )
         GameUiPrimitives.drawCenteredText(
@@ -375,7 +374,7 @@ class MeadowHudAndModals(
             "?",
             MeadowLayout.aboutIconRect.centerX,
             MeadowLayout.aboutIconRect.centerY,
-            0.54f,
+            MeadowTypography.ICON_BUTTON_SYMBOL,
             colors.textPrimary,
         )
 
@@ -394,8 +393,8 @@ class MeadowHudAndModals(
                 layout,
                 preset.label,
                 rect.x + 66f,
-                rect.centerY + 11f,
-                0.46f,
+                rect.centerY + 13f,
+                MeadowTypography.ROW_LABEL,
                 if (selected) colors.accentPrimary else colors.textPrimary,
             )
             val subtitle = if (preset.isDaily) {
@@ -410,8 +409,8 @@ class MeadowHudAndModals(
                 layout,
                 subtitle,
                 rect.x + 66f,
-                rect.centerY - 14f,
-                0.34f,
+                rect.centerY - 13f,
+                MeadowTypography.CAPTION,
                 colors.textSecondary,
             )
             val best = bestTimeLookup(preset, cozyMode)
@@ -423,30 +422,55 @@ class MeadowHudAndModals(
                 bestText,
                 rect.right - 16f,
                 rect.centerY,
-                0.38f,
+                MeadowTypography.SUBTITLE,
                 if (best != null) colors.accentHoney else colors.textSecondary,
             )
         }
 
+        val cozyMainColor = if (cozyMode) colors.textOnAccentPrimary else colors.textPrimary
+        val cozySubColor = if (cozyMode) colors.textOnAccentPrimary else colors.textSecondary
         GameUiPrimitives.drawCenteredText(
             batch,
             sprites.font,
             layout,
-            "COZY (Shield+Hint)",
+            "COZY",
             MeadowLayout.cozyModeRect.centerX,
-            MeadowLayout.cozyModeRect.centerY,
-            0.36f,
-            if (cozyMode) colors.textOnAccentPrimary else colors.textPrimary,
+            MeadowLayout.cozyModeRect.centerY + 12f,
+            MeadowTypography.BUTTON_SECONDARY,
+            cozyMainColor,
         )
         GameUiPrimitives.drawCenteredText(
             batch,
             sprites.font,
             layout,
-            "PURE (Classic)",
+            "Shield + Hint",
+            MeadowLayout.cozyModeRect.centerX,
+            MeadowLayout.cozyModeRect.centerY - 12f,
+            MeadowTypography.CAPTION,
+            cozySubColor,
+        )
+
+        val pureMainColor = if (!cozyMode) colors.textOnAccentPrimary else colors.textPrimary
+        val pureSubColor = if (!cozyMode) colors.textOnAccentPrimary else colors.textSecondary
+        GameUiPrimitives.drawCenteredText(
+            batch,
+            sprites.font,
+            layout,
+            "PURE",
             MeadowLayout.pureModeRect.centerX,
-            MeadowLayout.pureModeRect.centerY,
-            0.36f,
-            if (!cozyMode) colors.textOnAccentPrimary else colors.textPrimary,
+            MeadowLayout.pureModeRect.centerY + 12f,
+            MeadowTypography.BUTTON_SECONDARY,
+            pureMainColor,
+        )
+        GameUiPrimitives.drawCenteredText(
+            batch,
+            sprites.font,
+            layout,
+            "Classic Rules",
+            MeadowLayout.pureModeRect.centerX,
+            MeadowLayout.pureModeRect.centerY - 12f,
+            MeadowTypography.CAPTION,
+            pureSubColor,
         )
 
         if (savedSnapshot != null) {
@@ -457,7 +481,7 @@ class MeadowHudAndModals(
                 "RESUME ${savedSnapshot.preset.label.uppercase(Locale.US)} (${formatTime(savedSnapshot.elapsedSeconds)})",
                 MeadowLayout.resumeSavedRect.centerX,
                 MeadowLayout.resumeSavedRect.centerY,
-                0.38f,
+                MeadowTypography.BUTTON_RESUME,
                 colors.textPrimary,
             )
         }
@@ -469,7 +493,7 @@ class MeadowHudAndModals(
             "PLAY MEADOW",
             MeadowLayout.playButtonRect.centerX,
             MeadowLayout.playButtonRect.centerY,
-            0.54f,
+            MeadowTypography.CTA_HERO,
             colors.textOnAccentPrimary,
         )
         batch.end()
@@ -505,21 +529,21 @@ class MeadowHudAndModals(
 
         batch.begin()
         val c = MeadowLayout.pauseCard
-        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "PAUSED", c.centerX, c.top - 48f, 0.68f, colors.textPrimary)
+        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "PAUSED", c.centerX, MeadowLayout.pauseTitleY, MeadowTypography.TITLE_LARGE, colors.textPrimary)
         GameUiPrimitives.drawCenteredText(
             batch,
             sprites.font,
             layout,
             "${sim.preset.label}  |  ${formatTime(sim.elapsedSeconds)}",
             c.centerX,
-            c.top - 86f,
-            0.40f,
+            MeadowLayout.pauseSubtitleY,
+            MeadowTypography.SUBTITLE,
             colors.textSecondary,
         )
-        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "RESUME", MeadowLayout.pauseResumeRect.centerX, MeadowLayout.pauseResumeRect.centerY, 0.50f, colors.textOnAccentPrimary)
-        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "RESTART BOARD", MeadowLayout.pauseRestartRect.centerX, MeadowLayout.pauseRestartRect.centerY, 0.44f, colors.textPrimary)
-        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "SETTINGS", MeadowLayout.pauseSettingsRect.centerX, MeadowLayout.pauseSettingsRect.centerY, 0.44f, colors.textPrimary)
-        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "MAIN MENU", MeadowLayout.pauseMenuRect.centerX, MeadowLayout.pauseMenuRect.centerY, 0.44f, colors.textPrimary)
+        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "RESUME", MeadowLayout.pauseResumeRect.centerX, MeadowLayout.pauseResumeRect.centerY, MeadowTypography.CTA_PRIMARY, colors.textOnAccentPrimary)
+        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "RESTART BOARD", MeadowLayout.pauseRestartRect.centerX, MeadowLayout.pauseRestartRect.centerY, MeadowTypography.BUTTON_SECONDARY, colors.textPrimary)
+        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "SETTINGS", MeadowLayout.pauseSettingsRect.centerX, MeadowLayout.pauseSettingsRect.centerY, MeadowTypography.BUTTON_SECONDARY, colors.textPrimary)
+        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "MAIN MENU", MeadowLayout.pauseMenuRect.centerX, MeadowLayout.pauseMenuRect.centerY, MeadowTypography.BUTTON_SECONDARY, colors.textPrimary)
         batch.end()
     }
 
@@ -558,7 +582,8 @@ class MeadowHudAndModals(
         batch.setColor(1f, 1f, 1f, 1f)
         val c = MeadowLayout.endCard
         val heroTex = if (isWin) sprites.flowerDaisy else sprites.beeStartled
-        batch.draw(heroTex, c.centerX - 38f, c.top - 102f, 76f, 76f)
+        val heroSize = MeadowLayout.END_HERO_SIZE
+        batch.draw(heroTex, c.centerX - heroSize * 0.5f, MeadowLayout.endHeroY, heroSize, heroSize)
 
         GameUiPrimitives.drawCenteredText(
             batch,
@@ -566,19 +591,19 @@ class MeadowHudAndModals(
             layout,
             if (isWin) "MEADOW CLEARED!" else "SLEEPY BEE WOKEN!",
             c.centerX,
-            c.top - 130f,
-            0.58f,
+            MeadowLayout.endTitleY,
+            MeadowTypography.TITLE_MODAL,
             colors.textPrimary,
         )
 
         val timeLine = "Time: ${formatTime(sim.elapsedSeconds)}   Best: ${if (bestTime != null) formatTime(bestTime) else "--:--"}"
-        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, timeLine, c.centerX, c.top - 172f, 0.42f, colors.textPrimary)
+        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, timeLine, c.centerX, MeadowLayout.endTimeY, MeadowTypography.BODY_EMPHASIS, colors.textPrimary)
 
         if (isWin && sim.lastWinIsNewBest) {
-            GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "NEW BEST TIME!", c.centerX, c.top - 204f, 0.42f, colors.accentHoney)
+            GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "NEW BEST TIME!", c.centerX, MeadowLayout.endSummaryY, MeadowTypography.BODY_EMPHASIS, colors.accentHoney)
         } else {
             val modeSummary = "${sim.preset.label}  |  ${if (sim.cozyMode) "Cozy" else "Pure"}"
-            GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, modeSummary, c.centerX, c.top - 204f, 0.38f, colors.textSecondary)
+            GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, modeSummary, c.centerX, MeadowLayout.endSummaryY, MeadowTypography.SUBTITLE, colors.textSecondary)
         }
 
         val detailLine = if (isWin) {
@@ -587,7 +612,7 @@ class MeadowHudAndModals(
         } else {
             "Flagged ${sim.flaggedCount} of ${sim.totalBees} sleepy bees"
         }
-        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, detailLine, c.centerX, c.top - 242f, 0.34f, colors.textSecondary)
+        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, detailLine, c.centerX, MeadowLayout.endDetailY, MeadowTypography.CAPTION, colors.textSecondary)
 
         GameUiPrimitives.drawCenteredText(
             batch,
@@ -596,7 +621,7 @@ class MeadowHudAndModals(
             if (isWin) "PLAY AGAIN" else "TRY AGAIN",
             MeadowLayout.endPrimaryRect.centerX,
             MeadowLayout.endPrimaryRect.centerY,
-            0.48f,
+            MeadowTypography.CTA_PRIMARY,
             colors.textOnAccentPrimary,
         )
         GameUiPrimitives.drawCenteredText(
@@ -606,7 +631,7 @@ class MeadowHudAndModals(
             if (isWin) "CHANGE BOARD" else "NEW MEADOW",
             MeadowLayout.endSecondaryRect.centerX,
             MeadowLayout.endSecondaryRect.centerY,
-            0.44f,
+            MeadowTypography.BUTTON_SECONDARY,
             colors.textPrimary,
         )
         GameUiPrimitives.drawCenteredText(
@@ -616,7 +641,7 @@ class MeadowHudAndModals(
             "MAIN MENU",
             MeadowLayout.endMenuRect.centerX,
             MeadowLayout.endMenuRect.centerY,
-            0.44f,
+            MeadowTypography.BUTTON_SECONDARY,
             colors.textPrimary,
         )
         batch.end()
@@ -655,8 +680,8 @@ class MeadowHudAndModals(
 
         batch.begin()
         val c = MeadowLayout.settingsCard
-        GameUiPrimitives.drawLeftText(batch, sprites.font, layout, "SETTINGS", c.x + 24f, c.top - 44f, 0.62f, colors.textPrimary)
-        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "X", MeadowLayout.settingsCloseRect.centerX, MeadowLayout.settingsCloseRect.centerY, 0.46f, colors.textPrimary)
+        GameUiPrimitives.drawLeftText(batch, sprites.font, layout, "SETTINGS", c.x + 24f, MeadowLayout.settingsTitleY, MeadowTypography.TITLE_MODAL, colors.textPrimary)
+        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "X", MeadowLayout.settingsCloseRect.centerX, MeadowLayout.settingsCloseRect.centerY, MeadowTypography.BUTTON_SECONDARY, colors.textPrimary)
 
         drawSettingRow(batch, MeadowLayout.settingsSoundRect, "Sound Effects", if (settings.soundEnabled) "ON" else "OFF", settings.soundEnabled, colors)
         drawSettingRow(batch, MeadowLayout.settingsMusicRect, "Music", if (settings.musicEnabled) "ON" else "OFF", settings.musicEnabled, colors)
@@ -673,13 +698,14 @@ class MeadowHudAndModals(
         drawSettingRow(batch, MeadowLayout.settingsLongPressRect, "Long-Press Flag", settings.longPressSpeed.label, settings.longPressSpeed.durationMs > 0, colors)
         drawSettingRow(batch, MeadowLayout.settingsChordRect, "Tap-to-Chord", if (settings.tapToChordEnabled) "ON" else "OFF", settings.tapToChordEnabled, colors)
 
-        GameUiPrimitives.drawLeftText(batch, sprites.font, layout, "Reset Best Times", MeadowLayout.settingsResetBestRect.x + 18f, MeadowLayout.settingsResetBestRect.centerY, 0.42f, colors.accentDanger)
-        GameUiPrimitives.drawRightText(batch, sprites.font, layout, ">", MeadowLayout.settingsResetBestRect.right - 18f, MeadowLayout.settingsResetBestRect.centerY, 0.44f, colors.textSecondary)
+        val inset = MeadowLayout.SETTINGS_ROW_INSET
+        GameUiPrimitives.drawLeftText(batch, sprites.font, layout, "Reset Best Times", MeadowLayout.settingsResetBestRect.x + inset, MeadowLayout.settingsResetBestRect.centerY, MeadowTypography.ROW_LABEL, colors.accentDanger)
+        GameUiPrimitives.drawRightText(batch, sprites.font, layout, ">", MeadowLayout.settingsResetBestRect.right - inset, MeadowLayout.settingsResetBestRect.centerY, MeadowTypography.ROW_LABEL, colors.textSecondary)
 
-        GameUiPrimitives.drawLeftText(batch, sprites.font, layout, "About Meadow Minesweeper", MeadowLayout.settingsAboutRect.x + 18f, MeadowLayout.settingsAboutRect.centerY, 0.42f, colors.textPrimary)
-        GameUiPrimitives.drawRightText(batch, sprites.font, layout, ">", MeadowLayout.settingsAboutRect.right - 18f, MeadowLayout.settingsAboutRect.centerY, 0.44f, colors.textSecondary)
+        GameUiPrimitives.drawLeftText(batch, sprites.font, layout, "About Meadow Minesweeper", MeadowLayout.settingsAboutRect.x + inset, MeadowLayout.settingsAboutRect.centerY, MeadowTypography.ROW_LABEL, colors.textPrimary)
+        GameUiPrimitives.drawRightText(batch, sprites.font, layout, ">", MeadowLayout.settingsAboutRect.right - inset, MeadowLayout.settingsAboutRect.centerY, MeadowTypography.ROW_LABEL, colors.textSecondary)
 
-        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "DONE", MeadowLayout.settingsDoneRect.centerX, MeadowLayout.settingsDoneRect.centerY, 0.48f, colors.textOnAccentPrimary)
+        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "DONE", MeadowLayout.settingsDoneRect.centerX, MeadowLayout.settingsDoneRect.centerY, MeadowTypography.CTA_PRIMARY, colors.textOnAccentPrimary)
         batch.end()
     }
 
@@ -701,11 +727,11 @@ class MeadowHudAndModals(
 
         batch.begin()
         val c = MeadowLayout.resetConfirmCard
-        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "RESET BEST TIMES?", c.centerX, c.top - 58f, 0.52f, colors.textPrimary)
-        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "Clears saved best times for all", c.centerX, c.top - 110f, 0.38f, colors.textSecondary)
-        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "Cozy and Pure boards.", c.centerX, c.top - 138f, 0.38f, colors.textSecondary)
-        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "CANCEL", MeadowLayout.resetCancelRect.centerX, MeadowLayout.resetCancelRect.centerY, 0.46f, colors.textOnAccentPrimary)
-        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "RESET", MeadowLayout.resetConfirmRect.centerX, MeadowLayout.resetConfirmRect.centerY, 0.46f, colors.textOnAccentDanger)
+        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "RESET BEST TIMES?", c.centerX, MeadowLayout.resetTitleY, MeadowTypography.TITLE_MODAL, colors.textPrimary)
+        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "Clears saved best times for all", c.centerX, MeadowLayout.resetBodyLine1Y, MeadowTypography.SUBTITLE, colors.textSecondary)
+        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "Cozy and Pure boards.", c.centerX, MeadowLayout.resetBodyLine2Y, MeadowTypography.SUBTITLE, colors.textSecondary)
+        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "CANCEL", MeadowLayout.resetCancelRect.centerX, MeadowLayout.resetCancelRect.centerY, MeadowTypography.CTA_DIALOG, colors.textOnAccentPrimary)
+        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "RESET", MeadowLayout.resetConfirmRect.centerX, MeadowLayout.resetConfirmRect.centerY, MeadowTypography.CTA_DIALOG, colors.textOnAccentDanger)
         batch.end()
     }
 
@@ -720,10 +746,11 @@ class MeadowHudAndModals(
         colors: ThemeGdxColors,
     ) {
         val c = MeadowLayout.aboutCard
+        val pill = MeadowLayout.aboutTrustPillRect
         GameUiPrimitives.drawModalBackdropAndCard(shapes, leftX, bottomY, worldW, worldH, c, colors, colors.accentPrimary)
         GameUiPrimitives.enableAlphaBlend()
         shapes.begin(ShapeRenderer.ShapeType.Filled)
-        GameUiPrimitives.drawRoundedRectFilled(shapes, c.centerX - 156f, c.top - 328f, 312f, 28f, 14f, colors.surfaceCardElevated)
+        GameUiPrimitives.drawRoundedRectFilled(shapes, pill.x, pill.y, pill.w, pill.h, pill.h * 0.5f, colors.surfaceCardElevated)
         GameUiPrimitives.drawCard(shapes, MeadowLayout.aboutRateRect, colors.surfaceCardElevated, colors.borderSubtle, 12f, 1.5f)
         GameUiPrimitives.drawCard(shapes, MeadowLayout.aboutPrivacyRect, colors.surfaceCardElevated, colors.borderSubtle, 12f, 1.5f)
         GameUiPrimitives.drawCard(shapes, MeadowLayout.aboutCloseRect, colors.accentPrimary, colors.accentPrimary, 12f, 2f)
@@ -731,25 +758,26 @@ class MeadowHudAndModals(
 
         batch.begin()
         batch.setColor(1f, 1f, 1f, 1f)
-        batch.draw(sprites.happyPuppyLogo, c.centerX - 66f, c.top - 168f, 132f, 132f)
-        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "MEADOW MINESWEEPER", c.centerX, c.top - 200f, 0.50f, colors.textPrimary)
+        val logoSize = MeadowLayout.ABOUT_LOGO_SIZE
+        batch.draw(sprites.happyPuppyLogo, c.centerX - logoSize * 0.5f, MeadowLayout.aboutLogoY, logoSize, logoSize)
+        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "MEADOW MINESWEEPER", c.centerX, MeadowLayout.aboutNameY, MeadowTypography.ABOUT_APP_NAME, colors.textPrimary)
         GameUiPrimitives.drawCenteredText(
             batch,
             sprites.font,
             layout,
             "v${buildInfo.versionName} (${buildInfo.versionCode})",
             c.centerX,
-            c.top - 236f,
-            0.40f,
+            MeadowLayout.aboutVersionY,
+            MeadowTypography.BODY_EMPHASIS,
             colors.accentPrimary,
         )
-        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "Cozy no-guess wildflower minesweeper", c.centerX, c.top - 274f, 0.38f, colors.textSecondary)
-        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "Offline - Ad-free - No data collected", c.centerX, c.top - 314f, 0.38f, colors.accentHoney)
-        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "MIT License - Happy Puppy Apps", c.centerX, c.top - 352f, 0.36f, colors.textSecondary)
+        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "Cozy no-guess wildflower minesweeper", c.centerX, MeadowLayout.aboutTaglineY, MeadowTypography.SUBTITLE, colors.textSecondary)
+        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "Offline - Ad-free - No data collected", pill.centerX, pill.centerY, MeadowTypography.SUBTITLE, colors.accentHoney)
+        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "MIT License - Happy Puppy Apps", c.centerX, MeadowLayout.aboutLicenseY, MeadowTypography.CAPTION, colors.textSecondary)
 
-        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "RATE ON PLAY", MeadowLayout.aboutRateRect.centerX, MeadowLayout.aboutRateRect.centerY, 0.44f, colors.accentHoney)
-        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "PRIVACY POLICY", MeadowLayout.aboutPrivacyRect.centerX, MeadowLayout.aboutPrivacyRect.centerY, 0.44f, colors.textPrimary)
-        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "CLOSE", MeadowLayout.aboutCloseRect.centerX, MeadowLayout.aboutCloseRect.centerY, 0.48f, colors.textOnAccentPrimary)
+        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "RATE ON PLAY", MeadowLayout.aboutRateRect.centerX, MeadowLayout.aboutRateRect.centerY, MeadowTypography.BUTTON_SECONDARY, colors.accentHoney)
+        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "PRIVACY POLICY", MeadowLayout.aboutPrivacyRect.centerX, MeadowLayout.aboutPrivacyRect.centerY, MeadowTypography.BUTTON_SECONDARY, colors.textPrimary)
+        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "CLOSE", MeadowLayout.aboutCloseRect.centerX, MeadowLayout.aboutCloseRect.centerY, MeadowTypography.CTA_PRIMARY, colors.textOnAccentPrimary)
         batch.end()
     }
 
@@ -786,10 +814,10 @@ class MeadowHudAndModals(
                 logoSize,
             )
             scratchColor.set(colors.textSecondary.r, colors.textSecondary.g, colors.textSecondary.b, cAlpha)
-            GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "HAPPY PUPPY APPS PRESENTS", 270f, 390f, 0.40f, scratchColor)
+            GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "HAPPY PUPPY APPS PRESENTS", 270f, 392f, MeadowTypography.SUBTITLE, scratchColor)
             scratchColor2.set(colors.textPrimary.r, colors.textPrimary.g, colors.textPrimary.b, cAlpha)
-            GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "MEADOW MINESWEEPER", 270f, 344f, 0.54f, scratchColor2)
-            GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "TAP TO SKIP", 270f, 176f, 0.36f, scratchColor)
+            GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "MEADOW MINESWEEPER", 270f, 344f, MeadowTypography.TITLE_MODAL, scratchColor2)
+            GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "TAP TO SKIP", 270f, 176f, MeadowTypography.CAPTION, scratchColor)
             batch.setColor(1f, 1f, 1f, 1f)
             batch.end()
 
@@ -813,15 +841,16 @@ class MeadowHudAndModals(
         highlighted: Boolean,
         colors: ThemeGdxColors,
     ) {
-        GameUiPrimitives.drawLeftText(batch, sprites.font, layout, label, rect.x + 18f, rect.centerY, 0.42f, colors.textPrimary)
+        val inset = MeadowLayout.SETTINGS_ROW_INSET
+        GameUiPrimitives.drawLeftText(batch, sprites.font, layout, label, rect.x + inset, rect.centerY, MeadowTypography.ROW_LABEL, colors.textPrimary)
         GameUiPrimitives.drawRightText(
             batch,
             sprites.font,
             layout,
             valueText,
-            rect.right - 18f,
+            rect.right - inset,
             rect.centerY,
-            0.42f,
+            MeadowTypography.ROW_LABEL,
             if (highlighted) colors.accentPrimary else colors.textSecondary,
         )
     }

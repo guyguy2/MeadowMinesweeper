@@ -17,6 +17,7 @@ import com.happypuppy.meadowminesweeper.sim.HintKind
 import com.happypuppy.meadowminesweeper.sim.MeadowSimulation
 import com.happypuppy.meadowminesweeper.ui.GameUiPrimitives
 import com.happypuppy.meadowminesweeper.ui.MeadowLayout
+import com.happypuppy.meadowminesweeper.ui.MeadowTypography
 import com.happypuppy.meadowminesweeper.ui.ThemeGdxColors
 import kotlin.math.cos
 import kotlin.math.max
@@ -465,7 +466,7 @@ class MeadowWorldRenderer(
                 text = hint.message,
                 leftX = banner.x + 48f,
                 centerY = banner.centerY,
-                scale = 0.44f,
+                scale = MeadowTypography.SUBTITLE,
                 color = colors.textPrimary,
             )
             batch.end()
