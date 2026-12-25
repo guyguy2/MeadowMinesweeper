@@ -81,11 +81,7 @@ class MeadowHudAndModals(
             colors.surfaceCardElevated,
         )
         // Pause button bars
-        shapes.color = colors.textPrimary
-        val px = MeadowLayout.pauseButtonRect.centerX
-        val py = MeadowLayout.pauseButtonRect.centerY
-        shapes.rect(px - 8f, py - 10f, 5f, 20f)
-        shapes.rect(px + 3f, py - 10f, 5f, 20f)
+        MeadowUiIcons.drawPauseIcon(shapes, MeadowLayout.pauseButtonRect.centerX, MeadowLayout.pauseButtonRect.centerY, colors.textPrimary)
 
         // Bottom thumb bar container
         GameUiPrimitives.drawCard(shapes, MeadowLayout.bottomBar, colors.surfaceHud, colors.borderSubtle, 16f, 2f)
@@ -275,7 +271,23 @@ class MeadowHudAndModals(
         GameUiPrimitives.enableAlphaBlend()
         shapes.begin(ShapeRenderer.ShapeType.Filled)
         GameUiPrimitives.drawCard(shapes, MeadowLayout.settingsIconRect, colors.surfaceCardElevated, colors.borderSubtle, 12f, 1.5f)
+        MeadowUiIcons.drawGearIcon(
+            shapes = shapes,
+            cx = MeadowLayout.settingsIconRect.centerX,
+            cy = MeadowLayout.settingsIconRect.centerY,
+            color = colors.textPrimary,
+            bgCutout = colors.surfaceCardElevated,
+            scale = 0.96f,
+        )
         GameUiPrimitives.drawCard(shapes, MeadowLayout.aboutIconRect, colors.surfaceCardElevated, colors.borderSubtle, 12f, 1.5f)
+        MeadowUiIcons.drawInfoIcon(
+            shapes = shapes,
+            cx = MeadowLayout.aboutIconRect.centerX,
+            cy = MeadowLayout.aboutIconRect.centerY,
+            color = colors.textPrimary,
+            bgCutout = colors.surfaceCardElevated,
+            scale = 0.96f,
+        )
 
         val presets = listOf(
             BoardPreset.SMALL_PATCH to MeadowLayout.presetSmallRect,
@@ -355,27 +367,6 @@ class MeadowHudAndModals(
             MeadowLayout.readySubtitleY,
             MeadowTypography.SUBTITLE,
             colors.textSecondary,
-        )
-
-        GameUiPrimitives.drawCenteredText(
-            batch,
-            sprites.font,
-            layout,
-            "SET",
-            MeadowLayout.settingsIconRect.centerX,
-            MeadowLayout.settingsIconRect.centerY,
-            MeadowTypography.ICON_BUTTON_TEXT,
-            colors.textPrimary,
-        )
-        GameUiPrimitives.drawCenteredText(
-            batch,
-            sprites.font,
-            layout,
-            "?",
-            MeadowLayout.aboutIconRect.centerX,
-            MeadowLayout.aboutIconRect.centerY,
-            MeadowTypography.ICON_BUTTON_SYMBOL,
-            colors.textPrimary,
         )
 
         for ((preset, rect) in presets) {
@@ -519,12 +510,21 @@ class MeadowHudAndModals(
             colors,
             colors.accentPrimary,
         )
+        val iconD = 18f
+        val iconGap = MeadowUiControls.ICON_LABEL_GAP
+        val restartStartX = MeadowLayout.pauseRestartRect.centerX - (iconD + iconGap + measureTextWidth("RESTART BOARD", MeadowTypography.BUTTON_SECONDARY)) * 0.5f
+        val settingsStartX = MeadowLayout.pauseSettingsRect.centerX - (iconD + iconGap + measureTextWidth("SETTINGS", MeadowTypography.BUTTON_SECONDARY)) * 0.5f
+        val menuStartX = MeadowLayout.pauseMenuRect.centerX - (iconD + iconGap + measureTextWidth("MAIN MENU", MeadowTypography.BUTTON_SECONDARY)) * 0.5f
+
         GameUiPrimitives.enableAlphaBlend()
         shapes.begin(ShapeRenderer.ShapeType.Filled)
         GameUiPrimitives.drawCard(shapes, MeadowLayout.pauseResumeRect, colors.accentPrimary, colors.accentPrimary, 12f, 2f)
         GameUiPrimitives.drawCard(shapes, MeadowLayout.pauseRestartRect, colors.surfaceCardElevated, colors.borderSubtle, 12f, 1.5f)
         GameUiPrimitives.drawCard(shapes, MeadowLayout.pauseSettingsRect, colors.surfaceCardElevated, colors.borderSubtle, 12f, 1.5f)
         GameUiPrimitives.drawCard(shapes, MeadowLayout.pauseMenuRect, colors.surfaceCardElevated, colors.borderSubtle, 12f, 1.5f)
+        MeadowUiIcons.drawRestartIcon(shapes, restartStartX + iconD * 0.5f, MeadowLayout.pauseRestartRect.centerY, colors.textPrimary, scale = 0.78f)
+        MeadowUiIcons.drawGearIcon(shapes, settingsStartX + iconD * 0.5f, MeadowLayout.pauseSettingsRect.centerY, colors.textPrimary, colors.surfaceCardElevated, scale = 0.76f)
+        MeadowUiIcons.drawHomeIcon(shapes, menuStartX + iconD * 0.5f, MeadowLayout.pauseMenuRect.centerY, colors.textPrimary, colors.surfaceCardElevated, scale = 0.76f)
         shapes.end()
 
         batch.begin()
@@ -541,9 +541,9 @@ class MeadowHudAndModals(
             colors.textSecondary,
         )
         GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "RESUME", MeadowLayout.pauseResumeRect.centerX, MeadowLayout.pauseResumeRect.centerY, MeadowTypography.CTA_PRIMARY, colors.textOnAccentPrimary)
-        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "RESTART BOARD", MeadowLayout.pauseRestartRect.centerX, MeadowLayout.pauseRestartRect.centerY, MeadowTypography.BUTTON_SECONDARY, colors.textPrimary)
-        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "SETTINGS", MeadowLayout.pauseSettingsRect.centerX, MeadowLayout.pauseSettingsRect.centerY, MeadowTypography.BUTTON_SECONDARY, colors.textPrimary)
-        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "MAIN MENU", MeadowLayout.pauseMenuRect.centerX, MeadowLayout.pauseMenuRect.centerY, MeadowTypography.BUTTON_SECONDARY, colors.textPrimary)
+        GameUiPrimitives.drawLeftText(batch, sprites.font, layout, "RESTART BOARD", restartStartX + iconD + iconGap, MeadowLayout.pauseRestartRect.centerY, MeadowTypography.BUTTON_SECONDARY, colors.textPrimary)
+        GameUiPrimitives.drawLeftText(batch, sprites.font, layout, "SETTINGS", settingsStartX + iconD + iconGap, MeadowLayout.pauseSettingsRect.centerY, MeadowTypography.BUTTON_SECONDARY, colors.textPrimary)
+        GameUiPrimitives.drawLeftText(batch, sprites.font, layout, "MAIN MENU", menuStartX + iconD + iconGap, MeadowLayout.pauseMenuRect.centerY, MeadowTypography.BUTTON_SECONDARY, colors.textPrimary)
         batch.end()
     }
 
@@ -571,11 +571,16 @@ class MeadowHudAndModals(
             colors,
             border,
         )
+        val iconD = 18f
+        val iconGap = MeadowUiControls.ICON_LABEL_GAP
+        val menuStartX = MeadowLayout.endMenuRect.centerX - (iconD + iconGap + measureTextWidth("MAIN MENU", MeadowTypography.BUTTON_SECONDARY)) * 0.5f
+
         GameUiPrimitives.enableAlphaBlend()
         shapes.begin(ShapeRenderer.ShapeType.Filled)
         GameUiPrimitives.drawCard(shapes, MeadowLayout.endPrimaryRect, colors.accentPrimary, colors.accentPrimary, 12f, 2f)
         GameUiPrimitives.drawCard(shapes, MeadowLayout.endSecondaryRect, colors.surfaceCardElevated, colors.borderSubtle, 12f, 1.5f)
         GameUiPrimitives.drawCard(shapes, MeadowLayout.endMenuRect, colors.surfaceCardElevated, colors.borderSubtle, 12f, 1.5f)
+        MeadowUiIcons.drawHomeIcon(shapes, menuStartX + iconD * 0.5f, MeadowLayout.endMenuRect.centerY, colors.textPrimary, colors.surfaceCardElevated, scale = 0.76f)
         shapes.end()
 
         batch.begin()
@@ -634,12 +639,12 @@ class MeadowHudAndModals(
             MeadowTypography.BUTTON_SECONDARY,
             colors.textPrimary,
         )
-        GameUiPrimitives.drawCenteredText(
+        GameUiPrimitives.drawLeftText(
             batch,
             sprites.font,
             layout,
             "MAIN MENU",
-            MeadowLayout.endMenuRect.centerX,
+            menuStartX + iconD + iconGap,
             MeadowLayout.endMenuRect.centerY,
             MeadowTypography.BUTTON_SECONDARY,
             colors.textPrimary,
@@ -661,6 +666,7 @@ class MeadowHudAndModals(
         GameUiPrimitives.enableAlphaBlend()
         shapes.begin(ShapeRenderer.ShapeType.Filled)
         GameUiPrimitives.drawCard(shapes, MeadowLayout.settingsCloseRect, colors.surfaceCardElevated, colors.borderSubtle, 12f, 1.5f)
+        MeadowUiIcons.drawCloseIcon(shapes, MeadowLayout.settingsCloseRect.centerX, MeadowLayout.settingsCloseRect.centerY, colors.textPrimary, scale = 0.96f)
         val rows = listOf(
             MeadowLayout.settingsSoundRect,
             MeadowLayout.settingsMusicRect,
@@ -675,13 +681,96 @@ class MeadowHudAndModals(
         for (r in rows) {
             GameUiPrimitives.drawCard(shapes, r, colors.surfaceCardElevated, colors.borderSubtle, 12f, 1.5f)
         }
+
+        // Leading category icons with crisp muted/off states (theme-aware colors for Sunny Day + Twilight)
+        val iconOx = MeadowUiControls.SETTINGS_ICON_OFFSET_X
+        val chevInset = MeadowUiControls.SETTINGS_CHEVRON_RIGHT_INSET
+        val bgCut = colors.surfaceCardElevated
+        MeadowUiIcons.drawSpeakerIcon(
+            shapes = shapes,
+            cx = MeadowLayout.settingsSoundRect.x + iconOx,
+            cy = MeadowLayout.settingsSoundRect.centerY,
+            color = if (settings.soundEnabled) colors.accentPrimary else colors.textSecondary,
+            slashColor = colors.accentDanger,
+            muted = !settings.soundEnabled,
+            scale = 0.88f,
+        )
+        MeadowUiIcons.drawMusicNoteIcon(
+            shapes = shapes,
+            cx = MeadowLayout.settingsMusicRect.x + iconOx,
+            cy = MeadowLayout.settingsMusicRect.centerY,
+            color = if (settings.musicEnabled) colors.accentPrimary else colors.textSecondary,
+            slashColor = colors.accentDanger,
+            muted = !settings.musicEnabled,
+            scale = 0.88f,
+        )
+        MeadowUiIcons.drawHapticsIcon(
+            shapes = shapes,
+            cx = MeadowLayout.settingsHapticsRect.x + iconOx,
+            cy = MeadowLayout.settingsHapticsRect.centerY,
+            color = if (settings.hapticsEnabled) colors.accentPrimary else colors.textSecondary,
+            bgCutout = bgCut,
+            slashColor = colors.accentDanger,
+            muted = !settings.hapticsEnabled,
+            scale = 0.90f,
+        )
+        if (settings.theme == MeadowThemeId.SUNNY_DAY) {
+            MeadowUiIcons.drawSunIcon(
+                shapes = shapes,
+                cx = MeadowLayout.settingsThemeRect.x + iconOx,
+                cy = MeadowLayout.settingsThemeRect.centerY,
+                color = colors.accentHoney,
+                scale = 0.90f,
+            )
+        } else {
+            MeadowUiIcons.drawMoonIcon(
+                shapes = shapes,
+                cx = MeadowLayout.settingsThemeRect.x + iconOx,
+                cy = MeadowLayout.settingsThemeRect.centerY,
+                color = colors.accentHoney,
+                bgCutout = bgCut,
+                scale = 0.90f,
+            )
+        }
+        MeadowUiIcons.drawMotionIcon(
+            shapes = shapes,
+            cx = MeadowLayout.settingsReducedMotionRect.x + iconOx,
+            cy = MeadowLayout.settingsReducedMotionRect.centerY,
+            color = if (settings.reducedMotion) colors.accentPrimary else colors.textSecondary,
+            reduced = settings.reducedMotion,
+            scale = 0.90f,
+        )
+        MeadowUiIcons.drawInfoIcon(
+            shapes = shapes,
+            cx = MeadowLayout.settingsAboutRect.x + iconOx,
+            cy = MeadowLayout.settingsAboutRect.centerY,
+            color = colors.accentPrimary,
+            bgCutout = bgCut,
+            scale = 0.82f,
+        )
+
+        // Vector right chevrons (replaces literal font ">")
+        MeadowUiIcons.drawChevronRightIcon(
+            shapes = shapes,
+            cx = MeadowLayout.settingsResetBestRect.right - chevInset,
+            cy = MeadowLayout.settingsResetBestRect.centerY,
+            color = colors.textSecondary,
+            scale = 0.92f,
+        )
+        MeadowUiIcons.drawChevronRightIcon(
+            shapes = shapes,
+            cx = MeadowLayout.settingsAboutRect.right - chevInset,
+            cy = MeadowLayout.settingsAboutRect.centerY,
+            color = colors.textSecondary,
+            scale = 0.92f,
+        )
+
         GameUiPrimitives.drawCard(shapes, MeadowLayout.settingsDoneRect, colors.accentPrimary, colors.accentPrimary, 12f, 2f)
         shapes.end()
 
         batch.begin()
         val c = MeadowLayout.settingsCard
         GameUiPrimitives.drawLeftText(batch, sprites.font, layout, "SETTINGS", c.x + 24f, MeadowLayout.settingsTitleY, MeadowTypography.TITLE_MODAL, colors.textPrimary)
-        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "X", MeadowLayout.settingsCloseRect.centerX, MeadowLayout.settingsCloseRect.centerY, MeadowTypography.BUTTON_SECONDARY, colors.textPrimary)
 
         drawSettingRow(batch, MeadowLayout.settingsSoundRect, "Sound Effects", if (settings.soundEnabled) "ON" else "OFF", settings.soundEnabled, colors)
         drawSettingRow(batch, MeadowLayout.settingsMusicRect, "Music", if (settings.musicEnabled) "ON" else "OFF", settings.musicEnabled, colors)
@@ -698,12 +787,9 @@ class MeadowHudAndModals(
         drawSettingRow(batch, MeadowLayout.settingsLongPressRect, "Long-Press Flag", settings.longPressSpeed.label, settings.longPressSpeed.durationMs > 0, colors)
         drawSettingRow(batch, MeadowLayout.settingsChordRect, "Tap-to-Chord", if (settings.tapToChordEnabled) "ON" else "OFF", settings.tapToChordEnabled, colors)
 
-        val inset = MeadowLayout.SETTINGS_ROW_INSET
-        GameUiPrimitives.drawLeftText(batch, sprites.font, layout, "Reset Best Times", MeadowLayout.settingsResetBestRect.x + inset, MeadowLayout.settingsResetBestRect.centerY, MeadowTypography.ROW_LABEL, colors.accentDanger)
-        GameUiPrimitives.drawRightText(batch, sprites.font, layout, ">", MeadowLayout.settingsResetBestRect.right - inset, MeadowLayout.settingsResetBestRect.centerY, MeadowTypography.ROW_LABEL, colors.textSecondary)
-
-        GameUiPrimitives.drawLeftText(batch, sprites.font, layout, "About Meadow Minesweeper", MeadowLayout.settingsAboutRect.x + inset, MeadowLayout.settingsAboutRect.centerY, MeadowTypography.ROW_LABEL, colors.textPrimary)
-        GameUiPrimitives.drawRightText(batch, sprites.font, layout, ">", MeadowLayout.settingsAboutRect.right - inset, MeadowLayout.settingsAboutRect.centerY, MeadowTypography.ROW_LABEL, colors.textSecondary)
+        val labelInset = MeadowLayout.SETTINGS_ROW_LABEL_INSET
+        GameUiPrimitives.drawLeftText(batch, sprites.font, layout, "Reset Best Times", MeadowLayout.settingsResetBestRect.x + labelInset, MeadowLayout.settingsResetBestRect.centerY, MeadowTypography.ROW_LABEL, colors.accentDanger)
+        GameUiPrimitives.drawLeftText(batch, sprites.font, layout, "About Meadow Minesweeper", MeadowLayout.settingsAboutRect.x + labelInset, MeadowLayout.settingsAboutRect.centerY, MeadowTypography.ROW_LABEL, colors.textPrimary)
 
         GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "DONE", MeadowLayout.settingsDoneRect.centerX, MeadowLayout.settingsDoneRect.centerY, MeadowTypography.CTA_PRIMARY, colors.textOnAccentPrimary)
         batch.end()
@@ -751,6 +837,8 @@ class MeadowHudAndModals(
         GameUiPrimitives.enableAlphaBlend()
         shapes.begin(ShapeRenderer.ShapeType.Filled)
         GameUiPrimitives.drawRoundedRectFilled(shapes, pill.x, pill.y, pill.w, pill.h, pill.h * 0.5f, colors.surfaceCardElevated)
+        GameUiPrimitives.drawCard(shapes, MeadowLayout.aboutCloseIconRect, colors.surfaceCardElevated, colors.borderSubtle, 12f, 1.5f)
+        MeadowUiIcons.drawCloseIcon(shapes, MeadowLayout.aboutCloseIconRect.centerX, MeadowLayout.aboutCloseIconRect.centerY, colors.textPrimary, scale = 0.96f)
         GameUiPrimitives.drawCard(shapes, MeadowLayout.aboutRateRect, colors.surfaceCardElevated, colors.borderSubtle, 12f, 1.5f)
         GameUiPrimitives.drawCard(shapes, MeadowLayout.aboutPrivacyRect, colors.surfaceCardElevated, colors.borderSubtle, 12f, 1.5f)
         GameUiPrimitives.drawCard(shapes, MeadowLayout.aboutCloseRect, colors.accentPrimary, colors.accentPrimary, 12f, 2f)
@@ -833,6 +921,12 @@ class MeadowHudAndModals(
         }
     }
 
+    private fun measureTextWidth(text: String, scale: Float): Float {
+        sprites.font.data.setScale(scale)
+        layout.setText(sprites.font, text)
+        return layout.width
+    }
+
     private fun drawSettingRow(
         batch: SpriteBatch,
         rect: LayoutRect,
@@ -841,14 +935,15 @@ class MeadowHudAndModals(
         highlighted: Boolean,
         colors: ThemeGdxColors,
     ) {
-        val inset = MeadowLayout.SETTINGS_ROW_INSET
-        GameUiPrimitives.drawLeftText(batch, sprites.font, layout, label, rect.x + inset, rect.centerY, MeadowTypography.ROW_LABEL, colors.textPrimary)
+        val labelInset = MeadowLayout.SETTINGS_ROW_LABEL_INSET
+        val valueInset = MeadowLayout.SETTINGS_ROW_INSET
+        GameUiPrimitives.drawLeftText(batch, sprites.font, layout, label, rect.x + labelInset, rect.centerY, MeadowTypography.ROW_LABEL, colors.textPrimary)
         GameUiPrimitives.drawRightText(
             batch,
             sprites.font,
             layout,
             valueText,
-            rect.right - inset,
+            rect.right - valueInset,
             rect.centerY,
             MeadowTypography.ROW_LABEL,
             if (highlighted) colors.accentPrimary else colors.textSecondary,

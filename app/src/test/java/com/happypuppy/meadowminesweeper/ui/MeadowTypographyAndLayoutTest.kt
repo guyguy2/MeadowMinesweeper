@@ -286,7 +286,8 @@ class MeadowTypographyAndLayoutTest {
         assertTrue("Settings X $closeX must fit ${MeadowLayout.settingsCloseRect}", inside(closeX, MeadowLayout.settingsCloseRect, padX = 8f, padY = 8f))
         assertFalse("Settings title overlaps close button", title.overlaps(MeadowLayout.settingsCloseRect))
 
-        val inset = MeadowLayout.SETTINGS_ROW_INSET
+        val labelInset = MeadowLayout.SETTINGS_ROW_LABEL_INSET
+        val valueInset = MeadowLayout.SETTINGS_ROW_INSET
         val rows = listOf(
             Triple(MeadowLayout.settingsSoundRect, "Sound Effects", "OFF"),
             Triple(MeadowLayout.settingsMusicRect, "Music", "OFF"),
@@ -295,18 +296,26 @@ class MeadowTypographyAndLayoutTest {
             Triple(MeadowLayout.settingsReducedMotionRect, "Reduced Motion", "OFF"),
             Triple(MeadowLayout.settingsLongPressRect, "Long-Press Flag", LongPressSpeed.NORMAL.label),
             Triple(MeadowLayout.settingsChordRect, "Tap-to-Chord", "OFF"),
-            Triple(MeadowLayout.settingsResetBestRect, "Reset Best Times", ">"),
-            Triple(MeadowLayout.settingsAboutRect, "About Meadow Minesweeper", ">"),
         )
         for ((row, label, value) in rows) {
-            val lBox = leftBox(label, row.x + inset, row.centerY, MeadowTypography.ROW_LABEL)
-            val vBox = rightBox(value, row.right - inset, row.centerY, MeadowTypography.ROW_LABEL)
+            val lBox = leftBox(label, row.x + labelInset, row.centerY, MeadowTypography.ROW_LABEL)
+            val vBox = rightBox(value, row.right - valueInset, row.centerY, MeadowTypography.ROW_LABEL)
             assertTrue("'$label' $lBox must fit $row", inside(lBox, row, padX = 10f, padY = 8f))
             assertTrue("'$value' $vBox must fit $row", inside(vBox, row, padX = 10f, padY = 8f))
             assertTrue(
                 "'$label' (${lBox.right}) must clear '$value' (${vBox.x}) by >= 16",
                 lBox.right <= vBox.x - 16f,
             )
+        }
+        val chevronRows = listOf(
+            MeadowLayout.settingsResetBestRect to "Reset Best Times",
+            MeadowLayout.settingsAboutRect to "About Meadow Minesweeper",
+        )
+        for ((row, label) in chevronRows) {
+            val lBox = leftBox(label, row.x + labelInset, row.centerY, MeadowTypography.ROW_LABEL)
+            val chevLeft = row.right - MeadowUiControls.SETTINGS_CHEVRON_RIGHT_INSET - 8f
+            assertTrue("'$label' $lBox must fit $row", inside(lBox, row, padX = 10f, padY = 8f))
+            assertTrue("'$label' (${lBox.right}) must clear chevron ($chevLeft) by >= 16", lBox.right <= chevLeft - 16f)
         }
 
         val done = centeredBox("DONE", MeadowLayout.settingsDoneRect.centerX, MeadowLayout.settingsDoneRect.centerY, MeadowTypography.CTA_PRIMARY)
@@ -321,6 +330,7 @@ class MeadowTypographyAndLayoutTest {
         assertEquals("About trust pill height should be 36", 36f, pill.h, 0.01f)
 
         val controls = listOf(
+            MeadowLayout.aboutCloseIconRect,
             MeadowLayout.aboutRateRect,
             MeadowLayout.aboutPrivacyRect,
             MeadowLayout.aboutCloseRect,
@@ -353,6 +363,7 @@ class MeadowTypographyAndLayoutTest {
         assertNoOverlaps(
             "AboutStack",
             listOf(
+                "closeIcon" to MeadowLayout.aboutCloseIconRect,
                 "logo" to logo,
                 "name" to name,
                 "version" to version,

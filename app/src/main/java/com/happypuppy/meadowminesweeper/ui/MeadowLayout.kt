@@ -148,6 +148,7 @@ object MeadowLayout {
     val settingsCloseRect = LayoutRect(438f, 822f, 52f, 52f)
     val settingsTitleY = settingsCloseRect.centerY
     const val SETTINGS_ROW_INSET = 18f
+    const val SETTINGS_ROW_LABEL_INSET = 48f
     val settingsSoundRect = LayoutRect(56f, 738f, 428f, 58f)
     val settingsMusicRect = LayoutRect(56f, 668f, 428f, 58f)
     val settingsHapticsRect = LayoutRect(56f, 598f, 428f, 58f)
@@ -169,6 +170,7 @@ object MeadowLayout {
 
     // ABOUT modal
     val aboutCard = LayoutRect(48f, 168f, 444f, 644f)
+    val aboutCloseIconRect = LayoutRect(428f, 748f, 52f, 52f)
     const val ABOUT_LOGO_SIZE = 124f
     val aboutLogoY = aboutCard.top - 152f
     val aboutNameY = aboutCard.top - 186f

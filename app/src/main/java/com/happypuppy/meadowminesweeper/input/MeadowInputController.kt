@@ -474,7 +474,8 @@ class MeadowInputController(
                     host.onUiClick()
                     host.openPrivacyPolicy()
                 }
-                MeadowLayout.aboutCloseRect.contains(wx, wy) -> {
+                MeadowLayout.aboutCloseIconRect.contains(wx, wy) ||
+                    MeadowLayout.aboutCloseRect.contains(wx, wy) -> {
                     host.onUiClick()
                     host.closeAbout()
                 }
