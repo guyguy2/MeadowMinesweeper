@@ -6,9 +6,11 @@ import org.junit.Test
 
 class MeadowLayoutTest {
     private fun assertInteractiveGroup(groupName: String, rects: List<LayoutRect>) {
+        // Pixel_10 (~411dp wide) maps 540u -> 411dp, so 48dp physical floor requires >= 63.1u (64u).
+        val minPhysical48DpUnits = 64f
         for ((idx, r) in rects.withIndex()) {
-            assertTrue("$groupName[$idx] width ${r.w} < 48", r.w >= MeadowLayout.MIN_TOUCH)
-            assertTrue("$groupName[$idx] height ${r.h} < 48", r.h >= MeadowLayout.MIN_TOUCH)
+            assertTrue("$groupName[$idx] width ${r.w} < $minPhysical48DpUnits (48dp on 411dp phone)", r.w >= minPhysical48DpUnits)
+            assertTrue("$groupName[$idx] height ${r.h} < $minPhysical48DpUnits (48dp on 411dp phone)", r.h >= minPhysical48DpUnits)
             assertTrue("$groupName[$idx] out of horizontal bounds", r.x >= 0f && r.right <= MeadowLayout.WORLD_W)
             assertTrue("$groupName[$idx] out of vertical bounds", r.y >= 0f && r.top <= MeadowLayout.WORLD_H)
         }

@@ -56,10 +56,13 @@ data class MeadowPalette(
     val textPrimary: RgbColor,
     val textSecondary: RgbColor,
     val accentPrimary: RgbColor,
+    val accentPrimaryText: RgbColor,
     val textOnAccentPrimary: RgbColor,
     val accentHoney: RgbColor,
+    val accentHoneyText: RgbColor,
     val textOnAccentHoney: RgbColor,
     val accentDanger: RgbColor,
+    val accentDangerText: RgbColor,
     val textOnAccentDanger: RgbColor,
     val tileRevealedFill: RgbColor,
     val numeralColors: List<RgbColor>,
@@ -75,15 +78,18 @@ object MeadowTheme {
         bgCanvas = RgbColor.fromHex("#DCEFD6"),
         surfaceHud = RgbColor.fromHex("#F8F5EA", 0.96f),
         surfaceCardElevated = RgbColor.fromHex("#EDE7D3"),
-        borderSubtle = RgbColor.fromHex("#B8B094"),
+        borderSubtle = RgbColor.fromHex("#837A5E"), // 3.45:1 on #EDE7D3, 3.93:1 on #F8F5EA
         scrimModal = RgbColor.fromHex("#1C2A1E", 0.68f),
         textPrimary = RgbColor.fromHex("#1E2B20"),
         textSecondary = RgbColor.fromHex("#4A5D4D"),
         accentPrimary = RgbColor.fromHex("#2E7D5B"),
+        accentPrimaryText = RgbColor.fromHex("#1E6044"), // 6.07:1 on #EDE7D3, 6.91:1 on #F8F5EA
         textOnAccentPrimary = RgbColor.fromHex("#FFFFFF"),
         accentHoney = RgbColor.fromHex("#D97706"),
+        accentHoneyText = RgbColor.fromHex("#9A5100"), // 5.11:1 on #EDE7D3, 5.82:1 on #F8F5EA
         textOnAccentHoney = RgbColor.fromHex("#1E2B20"),
         accentDanger = RgbColor.fromHex("#C84B31"),
+        accentDangerText = RgbColor.fromHex("#A53620"), // 5.55:1 on #EDE7D3, 6.32:1 on #F8F5EA
         textOnAccentDanger = RgbColor.fromHex("#FFFFFF"),
         tileRevealedFill = RgbColor.fromHex("#F3E9D2"),
         numeralColors = listOf(
@@ -104,15 +110,18 @@ object MeadowTheme {
         bgCanvas = RgbColor.fromHex("#0B1020"),
         surfaceHud = RgbColor.fromHex("#11182C", 0.95f),
         surfaceCardElevated = RgbColor.fromHex("#18223D"),
-        borderSubtle = RgbColor.fromHex("#2B3A5C"),
+        borderSubtle = RgbColor.fromHex("#5E739E"), // 3.31:1 on #18223D, 3.75:1 on #11182C
         scrimModal = RgbColor.fromHex("#070B16", 0.74f),
         textPrimary = RgbColor.fromHex("#F8FAFC"),
         textSecondary = RgbColor.fromHex("#94A3B8"),
         accentPrimary = RgbColor.fromHex("#22D3EE"),
+        accentPrimaryText = RgbColor.fromHex("#22D3EE"),
         textOnAccentPrimary = RgbColor.fromHex("#0B1020"),
         accentHoney = RgbColor.fromHex("#F59E0B"),
+        accentHoneyText = RgbColor.fromHex("#F59E0B"),
         textOnAccentHoney = RgbColor.fromHex("#0B1020"),
         accentDanger = RgbColor.fromHex("#FB7185"),
+        accentDangerText = RgbColor.fromHex("#FB7185"),
         textOnAccentDanger = RgbColor.fromHex("#0B1020"),
         tileRevealedFill = RgbColor.fromHex("#1C2642"),
         numeralColors = listOf(

@@ -77,8 +77,9 @@ class MeadowSimulation {
     val beesRemaining: Int
         get() {
             var marked = 0
-            for (c in internalCells) {
-                if (c.state == CellState.FLAGGED || c.state == CellState.HONEY_SEALED) {
+            for (i in 0 until internalCells.size) {
+                val state = internalCells[i].state
+                if (state == CellState.FLAGGED || state == CellState.HONEY_SEALED) {
                     marked++
                 }
             }
@@ -461,6 +462,7 @@ class MeadowSimulation {
                     state = CellState.REVEALED,
                     revealWaveRing = ring,
                 )
+                clearHintIfTargeted(curCell.x, curCell.y)
                 eventQueue.add(
                     MeadowEvent.TileRevealed(
                         x = curCell.x,
@@ -549,6 +551,7 @@ class MeadowSimulation {
                 wokenBee = false,
             )
         }
+        activeHint = null
         boardGenerated = true
         hasStarted = true
     }

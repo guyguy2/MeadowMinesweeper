@@ -1,5 +1,8 @@
 package com.happypuppy.meadowminesweeper.sim
 
+import java.time.LocalDate
+import java.time.format.DateTimeParseException
+
 enum class BoardPreset(
     val id: String,
     val label: String,
@@ -209,6 +212,11 @@ class SplitMix64(initialSeed: Long) {
     }
 }
 
+data class DailyStreakState(
+    val lastCompletedDate: String?,
+    val streak: Int,
+)
+
 object DailySeedHelper {
     private const val FNV_OFFSET_BASIS = -0x340d631b7bdddcdbL
     private const val FNV_PRIME = 0x100000001b3L
@@ -220,5 +228,59 @@ object DailySeedHelper {
             h *= FNV_PRIME
         }
         return if (h == 0L) 0x517CC1B727220A95L else h
+    }
+
+    fun previousDayIso(dateIso: String): String? =
+        parseIsoDate(dateIso)?.minusDays(1)?.toString()
+
+    fun recordDailyWin(current: DailyStreakState, boardDateIso: String): DailyStreakState {
+        val prevStreak = current.streak.coerceAtLeast(0)
+        val boardDate = parseIsoDate(boardDateIso)
+        val lastDate = current.lastCompletedDate?.let(::parseIsoDate)
+
+        if (boardDate == null || lastDate == null) {
+            val nextStreak = if (current.lastCompletedDate == boardDateIso) {
+                prevStreak.coerceAtLeast(1)
+            } else {
+                1
+            }
+            return DailyStreakState(lastCompletedDate = boardDateIso, streak = nextStreak)
+        }
+
+        if (boardDate.isBefore(lastDate)) {
+            return DailyStreakState(
+                lastCompletedDate = current.lastCompletedDate,
+                streak = prevStreak.coerceAtLeast(1),
+            )
+        }
+        if (boardDate == lastDate) {
+            return DailyStreakState(
+                lastCompletedDate = boardDateIso,
+                streak = prevStreak.coerceAtLeast(1),
+            )
+        }
+        val nextStreak = if (lastDate == boardDate.minusDays(1)) {
+            prevStreak + 1
+        } else {
+            1
+        }
+        return DailyStreakState(lastCompletedDate = boardDateIso, streak = nextStreak)
+    }
+
+    fun activeDisplayStreak(current: DailyStreakState, todayIso: String): Int {
+        if (current.streak <= 0) return 0
+        val lastRaw = current.lastCompletedDate?.takeIf { it.isNotBlank() } ?: return 0
+        val today = parseIsoDate(todayIso)
+        val lastDate = parseIsoDate(lastRaw)
+        if (today == null || lastDate == null) {
+            return if (lastRaw == todayIso) current.streak else 0
+        }
+        return if (lastDate == today || lastDate == today.minusDays(1)) current.streak else 0
+    }
+
+    private fun parseIsoDate(raw: String): LocalDate? = try {
+        LocalDate.parse(raw)
+    } catch (_: DateTimeParseException) {
+        null
     }
 }

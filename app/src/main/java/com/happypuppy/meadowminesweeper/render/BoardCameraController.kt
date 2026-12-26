@@ -34,7 +34,7 @@ class BoardCameraController {
     fun resetForBoard(cols: Int, rows: Int, preset: BoardPreset) {
         this.cols = cols
         this.rows = rows
-        val pf = MeadowLayout.playfieldRect
+        val pf = MeadowLayout.activeChrome.playfieldRect
         val padW = pf.w - 16f
         val padH = pf.h - 16f
         fitScale = min(padW / (cols * BASE_TILE), padH / (rows * BASE_TILE)).coerceAtMost(1.0f)
@@ -56,6 +56,34 @@ class BoardCameraController {
         }
         panX = 0f
         panY = 0f
+        clampPan()
+    }
+
+    fun onPlayfieldChanged(preset: BoardPreset) {
+        val wasAtFit = isAtFitView()
+        val pf = MeadowLayout.activeChrome.playfieldRect
+        val padW = pf.w - 16f
+        val padH = pf.h - 16f
+        fitScale = min(padW / (cols * BASE_TILE), padH / (rows * BASE_TILE)).coerceAtMost(1.0f)
+        if (preset == BoardPreset.SMALL_PATCH) {
+            minScale = fitScale
+            maxScale = fitScale
+            canPanOrZoom = false
+            zoom = fitScale
+            panX = 0f
+            panY = 0f
+        } else {
+            minScale = fitScale
+            maxScale = MAX_ZOOM
+            canPanOrZoom = true
+            if (wasAtFit) {
+                zoom = fitScale
+                panX = 0f
+                panY = 0f
+            } else {
+                zoom = zoom.coerceIn(minScale, maxScale)
+            }
+        }
         clampPan()
     }
 
@@ -82,7 +110,7 @@ class BoardCameraController {
         val newZoom = (oldZoom * scaleFactor).coerceIn(minScale, maxScale)
         if (abs(newZoom - oldZoom) < 0.0001f) return
 
-        val pf = MeadowLayout.playfieldRect
+        val pf = MeadowLayout.activeChrome.playfieldRect
         val relX = focusWorldX - (pf.centerX + panX)
         val relY = focusWorldY - (pf.centerY + panY)
         val ratio = newZoom / oldZoom
@@ -98,9 +126,9 @@ class BoardCameraController {
 
     fun boardPixelHeight(): Float = rows * tileSize()
 
-    fun boardLeft(): Float = MeadowLayout.playfieldRect.centerX + panX - boardPixelWidth() * 0.5f
+    fun boardLeft(): Float = MeadowLayout.activeChrome.playfieldRect.centerX + panX - boardPixelWidth() * 0.5f
 
-    fun boardTop(): Float = MeadowLayout.playfieldRect.centerY + panY + boardPixelHeight() * 0.5f
+    fun boardTop(): Float = MeadowLayout.activeChrome.playfieldRect.centerY + panY + boardPixelHeight() * 0.5f
 
     fun boardBottom(): Float = boardTop() - boardPixelHeight()
 
@@ -113,7 +141,7 @@ class BoardCameraController {
     }
 
     fun worldToTile(worldX: Float, worldY: Float, outCoords: IntArray): Boolean {
-        if (!MeadowLayout.playfieldRect.contains(worldX, worldY)) return false
+        if (!MeadowLayout.activeChrome.playfieldRect.contains(worldX, worldY)) return false
         val ts = tileSize()
         if (ts <= 0.1f) return false
         val col = floor((worldX - boardLeft()) / ts).toInt()
@@ -125,7 +153,7 @@ class BoardCameraController {
     }
 
     private fun clampPan() {
-        val pf = MeadowLayout.playfieldRect
+        val pf = MeadowLayout.activeChrome.playfieldRect
         val halfOverflowX = ((boardPixelWidth() - (pf.w - 16f)) * 0.5f).coerceAtLeast(0f) + OVERSCROLL_MARGIN
         val halfOverflowY = ((boardPixelHeight() - (pf.h - 16f)) * 0.5f).coerceAtLeast(0f) + OVERSCROLL_MARGIN
         val limitX = if (boardPixelWidth() <= pf.w - 16f) 0f else halfOverflowX

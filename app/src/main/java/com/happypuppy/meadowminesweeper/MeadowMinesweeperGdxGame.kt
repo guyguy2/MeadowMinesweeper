@@ -18,6 +18,7 @@ import com.happypuppy.meadowminesweeper.sim.ActionMode
 import com.happypuppy.meadowminesweeper.sim.BoardPreset
 import com.happypuppy.meadowminesweeper.sim.CellState
 import com.happypuppy.meadowminesweeper.sim.DailySeedHelper
+import com.happypuppy.meadowminesweeper.sim.DailyStreakState
 import com.happypuppy.meadowminesweeper.sim.GamePhase
 import com.happypuppy.meadowminesweeper.sim.GameSettings
 import com.happypuppy.meadowminesweeper.sim.LongPressSpeed
@@ -27,8 +28,10 @@ import com.happypuppy.meadowminesweeper.sim.MeadowThemeId
 import com.happypuppy.meadowminesweeper.sim.SavedBoardSnapshot
 import com.happypuppy.meadowminesweeper.ui.ActiveModal
 import com.happypuppy.meadowminesweeper.ui.AppBuildInfo
+import com.happypuppy.meadowminesweeper.ui.MeadowBackNavigation
 import com.happypuppy.meadowminesweeper.ui.MeadowHudAndModals
 import com.happypuppy.meadowminesweeper.ui.MeadowLayout
+import com.happypuppy.meadowminesweeper.ui.SafeAreaInsets
 import com.happypuppy.meadowminesweeper.ui.StartupSplashController
 import com.happypuppy.meadowminesweeper.ui.ThemeGdxColors
 import java.time.LocalDate
@@ -62,27 +65,75 @@ class MeadowMinesweeperGdxGame(
 
     private var settings = GameSettings()
     private var explicitUserReducedMotion = false
+    private var cachedEffectiveBase: GameSettings = settings
+    private var cachedEffectiveReduced: Boolean = false
+    private var cachedEffectiveSettings: GameSettings = settings
+
     private var modal: ActiveModal = ActiveModal.NONE
     private var aboutReturnModal: ActiveModal = ActiveModal.NONE
 
     private var selectedPreset: BoardPreset = BoardPreset.SMALL_PATCH
     private var selectedCozyMode: Boolean = true
     private var savedSnapshot: SavedBoardSnapshot? = null
-    private var dailyCompletedDate: String? = null
-    private var dailyStreak: Int = 0
+    private var dailyStreakState = DailyStreakState(lastCompletedDate = null, streak = 0)
+    private var cachedTodayIso: String = LocalDate.now().toString()
+    private var dateRefreshAccum: Float = 0f
     private var firstFrameNotified = false
+    private var lastCatchBack: Boolean? = null
+
+    private val bestTimeLookup: (BoardPreset, Boolean) -> Float? = { preset, cozy ->
+        repository.loadBestTime(preset, cozy)
+    }
+
+    @Volatile
+    private var safeInsetLeftPx: Int = 0
+
+    @Volatile
+    private var safeInsetTopPx: Int = 0
+
+    @Volatile
+    private var safeInsetRightPx: Int = 0
+
+    @Volatile
+    private var safeInsetBottomPx: Int = 0
+
+    @Volatile
+    private var safeInsetsDirty: Boolean = true
+
+    fun updateSafeAreaInsetsPx(leftPx: Int, topPx: Int, rightPx: Int, bottomPx: Int) {
+        if (safeInsetLeftPx == leftPx &&
+            safeInsetTopPx == topPx &&
+            safeInsetRightPx == rightPx &&
+            safeInsetBottomPx == bottomPx
+        ) {
+            return
+        }
+        safeInsetLeftPx = leftPx
+        safeInsetTopPx = topPx
+        safeInsetRightPx = rightPx
+        safeInsetBottomPx = bottomPx
+        safeInsetsDirty = true
+    }
 
     override fun create() {
         viewport = ExtendViewport(MeadowLayout.WORLD_W, MeadowLayout.WORLD_H)
         batch = SpriteBatch()
         shapes = ShapeRenderer()
 
-        repository = MeadowRepository(buildInfo.systemReducedMotionProvider)
-        explicitUserReducedMotion = repository.isUserReducedMotionPref()
+        repository = MeadowRepository()
         settings = repository.loadSettings()
+        explicitUserReducedMotion = settings.reducedMotion
+        cachedEffectiveBase = settings
+        cachedEffectiveReduced = settings.reducedMotion
+        cachedEffectiveSettings = settings
+
         savedSnapshot = repository.loadSnapshot()
-        dailyCompletedDate = repository.loadDailyCompletedDate()
-        dailyStreak = repository.loadDailyStreak()
+        dailyStreakState = DailyStreakState(
+            lastCompletedDate = repository.loadDailyCompletedDate(),
+            streak = repository.loadDailyStreak(),
+        )
+        cachedTodayIso = todayIso()
+        dateRefreshAccum = 0f
 
         sprites = MeadowSprites().apply { load() }
         audio = MeadowAudioController().apply { load() }
@@ -92,7 +143,7 @@ class MeadowMinesweeperGdxGame(
         inputCtrl = MeadowInputController(viewport, sim, cameraCtrl, worldRenderer, this)
 
         Gdx.input.inputProcessor = inputCtrl
-        Gdx.input.setCatchKey(Input.Keys.BACK, true)
+        syncBackKeyHandling()
 
         // Prepare initial preview board behind READY screen
         cameraCtrl.resetForBoard(sim.width, sim.height, sim.preset)
@@ -103,16 +154,28 @@ class MeadowMinesweeperGdxGame(
         viewport.update(width, height, false)
         viewport.camera.position.set(MeadowLayout.WORLD_W * 0.5f, MeadowLayout.WORLD_H * 0.5f, 0f)
         viewport.camera.update()
+        safeInsetsDirty = true
+        applySafeChromeIfDirty()
+    }
+
+    override fun resume() {
+        cachedTodayIso = todayIso()
+        dateRefreshAccum = 0f
+        safeInsetsDirty = true
     }
 
     override fun render() {
         val rawDt = Gdx.graphics.deltaTime
-        val effectiveReducedMotion = settings.reducedMotion || buildInfo.systemReducedMotionProvider()
-        val effectiveSettings = if (effectiveReducedMotion == settings.reducedMotion) {
-            settings
-        } else {
-            settings.copy(reducedMotion = true)
+        dateRefreshAccum += rawDt
+        if (dateRefreshAccum >= DATE_REFRESH_INTERVAL_SEC) {
+            dateRefreshAccum = 0f
+            cachedTodayIso = todayIso()
         }
+
+        applySafeChromeIfDirty()
+
+        val effectiveReducedMotion = explicitUserReducedMotion || buildInfo.systemReducedMotionProvider()
+        val effectiveSettings = resolveEffectiveSettings(effectiveReducedMotion)
 
         if (sim.phase == GamePhase.INTRO) {
             splash.step(rawDt, effectiveReducedMotion)
@@ -126,6 +189,7 @@ class MeadowMinesweeperGdxGame(
             sim.step(rawDt)
         }
         processSimulationEvents(effectiveSettings)
+        syncBackKeyHandling()
         worldRenderer.update(rawDt, sim.width * sim.height, effectiveReducedMotion)
         audio.updateMusic(sim.phase, effectiveSettings)
 
@@ -153,47 +217,48 @@ class MeadowMinesweeperGdxGame(
                 hudAndModals.renderHudAndBottomBar(batch, shapes, sim, colors)
             }
 
-            when (sim.phase) {
-                GamePhase.READY -> {
-                    val today = todayIso()
-                    hudAndModals.renderReadyOverlay(
-                        batch = batch,
-                        shapes = shapes,
-                        leftX = leftX,
-                        bottomY = bottomY,
-                        worldW = worldW,
-                        worldH = worldH,
-                        selectedPreset = selectedPreset,
-                        cozyMode = selectedCozyMode,
-                        dailyCompletedToday = dailyCompletedDate == today,
-                        dailyStreak = dailyStreak,
-                        savedSnapshot = savedSnapshot,
-                        bestTimeLookup = repository::loadBestTime,
-                        colors = colors,
-                    )
-                }
-                GamePhase.PAUSED -> {
-                    if (modal == ActiveModal.NONE) {
-                        hudAndModals.renderPauseOverlay(batch, shapes, leftX, bottomY, worldW, worldH, sim, colors)
+            if (splash.shouldRenderReadyOverlay(sim.phase)) {
+                val activeStreak = DailySeedHelper.activeDisplayStreak(dailyStreakState, cachedTodayIso)
+                hudAndModals.renderReadyOverlay(
+                    batch = batch,
+                    shapes = shapes,
+                    leftX = leftX,
+                    bottomY = bottomY,
+                    worldW = worldW,
+                    worldH = worldH,
+                    selectedPreset = selectedPreset,
+                    cozyMode = selectedCozyMode,
+                    dailyCompletedToday = dailyStreakState.lastCompletedDate == cachedTodayIso,
+                    dailyStreak = activeStreak,
+                    savedSnapshot = savedSnapshot,
+                    bestTimeLookup = bestTimeLookup,
+                    colors = colors,
+                )
+            } else {
+                when (sim.phase) {
+                    GamePhase.PAUSED -> {
+                        if (modal == ActiveModal.NONE) {
+                            hudAndModals.renderPauseOverlay(batch, shapes, leftX, bottomY, worldW, worldH, sim, colors)
+                        }
                     }
-                }
-                GamePhase.VICTORY, GamePhase.GAME_OVER -> {
-                    if (modal == ActiveModal.NONE) {
-                        hudAndModals.renderEndOverlay(
-                            batch = batch,
-                            shapes = shapes,
-                            leftX = leftX,
-                            bottomY = bottomY,
-                            worldW = worldW,
-                            worldH = worldH,
-                            sim = sim,
-                            bestTime = repository.loadBestTime(sim.preset, sim.cozyMode),
-                            dailyStreak = dailyStreak,
-                            colors = colors,
-                        )
+                    GamePhase.VICTORY, GamePhase.GAME_OVER -> {
+                        if (modal == ActiveModal.NONE) {
+                            hudAndModals.renderEndOverlay(
+                                batch = batch,
+                                shapes = shapes,
+                                leftX = leftX,
+                                bottomY = bottomY,
+                                worldW = worldW,
+                                worldH = worldH,
+                                sim = sim,
+                                bestTime = repository.loadBestTime(sim.preset, sim.cozyMode),
+                                dailyStreak = dailyStreakState.streak,
+                                colors = colors,
+                            )
+                        }
                     }
+                    GamePhase.INTRO, GamePhase.READY, GamePhase.PLAYING -> Unit
                 }
-                GamePhase.INTRO, GamePhase.PLAYING -> Unit
             }
 
             when (modal) {
@@ -326,10 +391,8 @@ class MeadowMinesweeperGdxGame(
                     val newBest = repository.recordBestTime(sim.preset, sim.cozyMode, event.elapsedSeconds)
                     sim.markLastWinNewBest(newBest)
                     if (sim.preset.isDaily) {
-                        val today = sim.dailyDate ?: todayIso()
-                        val yesterday = yesterdayIso()
-                        dailyStreak = repository.recordDailyWin(today, yesterday)
-                        dailyCompletedDate = today
+                        val boardDate = sim.dailyDate ?: refreshTodayIso()
+                        dailyStreakState = repository.recordDailyWin(boardDate)
                     }
                     savedSnapshot = null
                     repository.saveSnapshot(null)
@@ -348,6 +411,7 @@ class MeadowMinesweeperGdxGame(
     override fun skipIntro() {
         if (splash.skip()) {
             sim.enterReady()
+            syncBackKeyHandling()
             audio.playSfx("ui_click", settings, 0.65f)
         }
     }
@@ -361,7 +425,7 @@ class MeadowMinesweeperGdxGame(
     }
 
     override fun startPlaySelected() {
-        val today = todayIso()
+        val today = refreshTodayIso()
         val seed = if (selectedPreset.isDaily) {
             DailySeedHelper.seedForDate(today)
         } else {
@@ -371,6 +435,7 @@ class MeadowMinesweeperGdxGame(
         savedSnapshot = null
         repository.saveSnapshot(null)
         sim.startNewBoard(selectedPreset, selectedCozyMode, seed, dailyDate)
+        syncBackKeyHandling()
         cameraCtrl.resetForBoard(sim.width, sim.height, sim.preset)
         worldRenderer.resetAnimationsForBoard(sim.width * sim.height)
     }
@@ -380,6 +445,7 @@ class MeadowMinesweeperGdxGame(
         sim.restoreFromSnapshot(snap)
         selectedPreset = snap.preset
         selectedCozyMode = snap.cozyMode
+        syncBackKeyHandling()
         cameraCtrl.resetForBoard(sim.width, sim.height, sim.preset)
         worldRenderer.resetAnimationsForBoard(sim.width * sim.height)
     }
@@ -392,6 +458,7 @@ class MeadowMinesweeperGdxGame(
         savedSnapshot = null
         repository.saveSnapshot(null)
         sim.startNewBoard(keepPreset, keepCozy, keepSeed, keepDaily)
+        syncBackKeyHandling()
         cameraCtrl.resetForBoard(sim.width, sim.height, sim.preset)
         worldRenderer.resetAnimationsForBoard(sim.width * sim.height)
     }
@@ -404,37 +471,45 @@ class MeadowMinesweeperGdxGame(
         }
         modal = ActiveModal.NONE
         sim.enterReady()
+        syncBackKeyHandling()
     }
 
     override fun openSettings() {
         modal = ActiveModal.SETTINGS
+        syncBackKeyHandling()
     }
 
     override fun closeSettings() {
         modal = ActiveModal.NONE
         repository.saveSettings(settings, explicitUserReducedMotion)
+        syncBackKeyHandling()
     }
 
     override fun openAbout() {
         aboutReturnModal = if (modal == ActiveModal.SETTINGS) ActiveModal.SETTINGS else ActiveModal.NONE
         modal = ActiveModal.ABOUT
+        syncBackKeyHandling()
     }
 
     override fun closeAbout() {
         modal = aboutReturnModal
+        syncBackKeyHandling()
     }
 
     override fun openResetConfirm() {
         modal = ActiveModal.RESET_CONFIRM
+        syncBackKeyHandling()
     }
 
     override fun closeResetConfirm() {
         modal = ActiveModal.SETTINGS
+        syncBackKeyHandling()
     }
 
     override fun confirmResetBestTimes() {
         repository.resetBestTimes()
         modal = ActiveModal.SETTINGS
+        syncBackKeyHandling()
     }
 
     override fun openPrivacyPolicy() {
@@ -475,9 +550,7 @@ class MeadowMinesweeperGdxGame(
 
     override fun toggleReducedMotion() {
         explicitUserReducedMotion = !explicitUserReducedMotion
-        settings = settings.copy(
-            reducedMotion = explicitUserReducedMotion || buildInfo.systemReducedMotionProvider(),
-        )
+        settings = settings.copy(reducedMotion = explicitUserReducedMotion)
         repository.saveSettings(settings, explicitUserReducedMotion)
     }
 
@@ -530,11 +603,60 @@ class MeadowMinesweeperGdxGame(
         }
     }
 
+    private fun resolveEffectiveSettings(effectiveReducedMotion: Boolean): GameSettings {
+        if (effectiveReducedMotion == settings.reducedMotion) {
+            return settings
+        }
+        if (cachedEffectiveBase === settings && cachedEffectiveReduced == effectiveReducedMotion) {
+            return cachedEffectiveSettings
+        }
+        cachedEffectiveBase = settings
+        cachedEffectiveReduced = effectiveReducedMotion
+        cachedEffectiveSettings = settings.copy(reducedMotion = effectiveReducedMotion)
+        return cachedEffectiveSettings
+    }
+
+    private fun applySafeChromeIfDirty() {
+        if (!safeInsetsDirty) return
+        safeInsetsDirty = false
+        val screenW = Gdx.graphics.width.coerceAtLeast(1).toFloat()
+        val screenH = Gdx.graphics.height.coerceAtLeast(1).toFloat()
+        val worldW = viewport.worldWidth
+        val worldH = viewport.worldHeight
+        if (worldW <= 0f || worldH <= 0f) return
+        val leftX = viewport.camera.position.x - worldW * 0.5f
+        val bottomY = viewport.camera.position.y - worldH * 0.5f
+        val worldPerPxX = worldW / screenW
+        val worldPerPxY = worldH / screenH
+        val insets = SafeAreaInsets(
+            left = safeInsetLeftPx * worldPerPxX,
+            top = safeInsetTopPx * worldPerPxY,
+            right = safeInsetRightPx * worldPerPxX,
+            bottom = safeInsetBottomPx * worldPerPxY,
+        )
+        MeadowLayout.updateSafeChrome(leftX, bottomY, worldW, worldH, insets)
+        cameraCtrl.onPlayfieldChanged(sim.preset)
+    }
+
+    private fun syncBackKeyHandling() {
+        val shouldCatch = MeadowBackNavigation.shouldCatchBack(sim.phase, modal)
+        if (lastCatchBack != shouldCatch) {
+            lastCatchBack = shouldCatch
+            Gdx.input.setCatchKey(Input.Keys.BACK, shouldCatch)
+        }
+    }
+
+    private fun refreshTodayIso(): String {
+        val today = todayIso()
+        cachedTodayIso = today
+        dateRefreshAccum = 0f
+        return today
+    }
+
     private fun todayIso(): String = LocalDate.now().toString()
 
-    private fun yesterdayIso(): String = LocalDate.now().minusDays(1).toString()
-
     companion object {
+        private const val DATE_REFRESH_INTERVAL_SEC = 30f
         const val PRIVACY_POLICY_URL: String =
             "https://guyguy2.github.io/MeadowMinesweeper/privacy.html"
     }

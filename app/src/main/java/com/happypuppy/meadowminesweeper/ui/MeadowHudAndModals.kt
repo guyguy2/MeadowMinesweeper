@@ -16,13 +16,6 @@ import com.happypuppy.meadowminesweeper.sim.SavedBoardSnapshot
 import java.util.Locale
 import kotlin.math.roundToInt
 
-enum class ActiveModal {
-    NONE,
-    SETTINGS,
-    RESET_CONFIRM,
-    ABOUT,
-}
-
 data class AppBuildInfo(
     val versionName: String,
     val versionCode: Long,
@@ -43,54 +36,98 @@ class MeadowHudAndModals(
     private val scratchColor = Color()
     private val scratchColor2 = Color()
 
+    // Cached formatted strings for zero-allocation steady-state render() frames (F5)
+    private var cachedBeesRemaining: Int = Int.MIN_VALUE
+    private var cachedBeesRemainingText: String = "0"
+
+    private var cachedTimerSec: Int = Int.MIN_VALUE
+    private var cachedTimerCozy: Boolean = true
+    private var cachedTimerText: String = "00:00  COZY"
+
+    private var cachedDailyDone: Boolean? = null
+    private var cachedDailyStreak: Int = Int.MIN_VALUE
+    private var cachedDailySubtitle: String = "12x16  30 Bees  |  Streak: 0"
+
+    private val cachedPresetBestSec = IntArray(READY_PRESETS.size) { Int.MIN_VALUE }
+    private val cachedPresetBestText = Array(READY_PRESETS.size) { "--:--" }
+
+    private var cachedResumePreset: BoardPreset? = null
+    private var cachedResumeSec: Int = Int.MIN_VALUE
+    private var cachedResumeText: String = ""
+
+    private var cachedPausePreset: BoardPreset? = null
+    private var cachedPauseSec: Int = Int.MIN_VALUE
+    private var cachedPauseSubtitle: String = ""
+
+    private var cachedEndElapsedSec: Int = Int.MIN_VALUE
+    private var cachedEndBestSec: Int = Int.MIN_VALUE
+    private var cachedEndTimeLine: String = ""
+
+    private var cachedEndPreset: BoardPreset? = null
+    private var cachedEndCozy: Boolean = true
+    private var cachedEndModeSummary: String = ""
+
+    private var cachedEndDetailWin: Boolean? = null
+    private var cachedEndDetailDaily: Boolean = false
+    private var cachedEndDetailStreak: Int = Int.MIN_VALUE
+    private var cachedEndDetailMedalsMask: Int = Int.MIN_VALUE
+    private var cachedEndDetailFlagged: Int = Int.MIN_VALUE
+    private var cachedEndDetailTotalBees: Int = Int.MIN_VALUE
+    private var cachedEndDetailLine: String = ""
+
+    private var cachedAboutVersionName: String? = null
+    private var cachedAboutVersionCode: Long = Long.MIN_VALUE
+    private var cachedAboutVersionText: String = ""
+
     fun renderHudAndBottomBar(
         batch: SpriteBatch,
         shapes: ShapeRenderer,
         sim: MeadowSimulation,
         colors: ThemeGdxColors,
     ) {
+        val chrome = MeadowLayout.activeChrome
         // Top HUD bar background
         GameUiPrimitives.enableAlphaBlend()
         shapes.begin(ShapeRenderer.ShapeType.Filled)
-        GameUiPrimitives.drawCard(shapes, MeadowLayout.topHudBar, colors.surfaceHud, colors.borderSubtle, 16f, 2f)
+        GameUiPrimitives.drawCard(shapes, chrome.topHudBar, colors.surfaceHud, colors.borderSubtle, 16f, 2f)
         GameUiPrimitives.drawRoundedRectFilled(
             shapes,
-            MeadowLayout.beeBadgeRect.x,
-            MeadowLayout.beeBadgeRect.y,
-            MeadowLayout.beeBadgeRect.w,
-            MeadowLayout.beeBadgeRect.h,
+            chrome.beeBadgeRect.x,
+            chrome.beeBadgeRect.y,
+            chrome.beeBadgeRect.w,
+            chrome.beeBadgeRect.h,
             12f,
             colors.surfaceCardElevated,
         )
         GameUiPrimitives.drawRoundedRectFilled(
             shapes,
-            MeadowLayout.timerBadgeRect.x,
-            MeadowLayout.timerBadgeRect.y,
-            MeadowLayout.timerBadgeRect.w,
-            MeadowLayout.timerBadgeRect.h,
+            chrome.timerBadgeRect.x,
+            chrome.timerBadgeRect.y,
+            chrome.timerBadgeRect.w,
+            chrome.timerBadgeRect.h,
             12f,
             colors.surfaceCardElevated,
         )
         GameUiPrimitives.drawRoundedRectFilled(
             shapes,
-            MeadowLayout.pauseButtonRect.x,
-            MeadowLayout.pauseButtonRect.y,
-            MeadowLayout.pauseButtonRect.w,
-            MeadowLayout.pauseButtonRect.h,
+            chrome.pauseButtonRect.x,
+            chrome.pauseButtonRect.y,
+            chrome.pauseButtonRect.w,
+            chrome.pauseButtonRect.h,
             12f,
             colors.surfaceCardElevated,
         )
         // Pause button bars
-        MeadowUiIcons.drawPauseIcon(shapes, MeadowLayout.pauseButtonRect.centerX, MeadowLayout.pauseButtonRect.centerY, colors.textPrimary)
+        MeadowUiIcons.drawPauseIcon(shapes, chrome.pauseButtonRect.centerX, chrome.pauseButtonRect.centerY, colors.textPrimary)
 
         // Bottom thumb bar container
-        GameUiPrimitives.drawCard(shapes, MeadowLayout.bottomBar, colors.surfaceHud, colors.borderSubtle, 16f, 2f)
+        GameUiPrimitives.drawCard(shapes, chrome.bottomBar, colors.surfaceHud, colors.borderSubtle, 16f, 2f)
 
         // Reveal / Flag segmented tabs
         val revealActive = sim.actionMode == ActionMode.REVEAL
         GameUiPrimitives.drawCard(
             shapes,
-            MeadowLayout.revealTabRect,
+            chrome.revealTabRect,
             if (revealActive) colors.accentPrimary else colors.surfaceCardElevated,
             if (revealActive) colors.accentPrimary else colors.borderSubtle,
             12f,
@@ -98,7 +135,7 @@ class MeadowHudAndModals(
         )
         GameUiPrimitives.drawCard(
             shapes,
-            MeadowLayout.flagTabRect,
+            chrome.flagTabRect,
             if (!revealActive) colors.accentDanger else colors.surfaceCardElevated,
             if (!revealActive) colors.accentDanger else colors.borderSubtle,
             12f,
@@ -112,7 +149,7 @@ class MeadowHudAndModals(
 
         GameUiPrimitives.drawCard(
             shapes,
-            MeadowLayout.hintButtonRect,
+            chrome.hintButtonRect,
             colors.surfaceCardElevated,
             if (hintReady) colors.accentHoney else colors.borderSubtle,
             12f,
@@ -120,7 +157,7 @@ class MeadowHudAndModals(
         )
         GameUiPrimitives.drawCard(
             shapes,
-            MeadowLayout.shieldBadgeRect,
+            chrome.shieldBadgeRect,
             colors.surfaceCardElevated,
             if (shieldReady) colors.accentHoney else colors.borderSubtle,
             12f,
@@ -128,7 +165,7 @@ class MeadowHudAndModals(
         )
         GameUiPrimitives.drawCard(
             shapes,
-            MeadowLayout.fitViewButtonRect,
+            chrome.fitViewButtonRect,
             colors.surfaceCardElevated,
             if (fitActive) colors.accentPrimary else colors.borderSubtle,
             12f,
@@ -139,26 +176,37 @@ class MeadowHudAndModals(
         // HUD & Bottom bar sprites + labels
         batch.begin()
         batch.setColor(1f, 1f, 1f, 1f)
-        val beeR = MeadowLayout.beeBadgeRect
+        val beeR = chrome.beeBadgeRect
         batch.draw(sprites.beeSleeping, beeR.x + 8f, beeR.centerY - 17f, 34f, 34f)
+        val beesRem = sim.beesRemaining
+        if (beesRem != cachedBeesRemaining) {
+            cachedBeesRemaining = beesRem
+            cachedBeesRemainingText = beesRem.toString()
+        }
         GameUiPrimitives.drawLeftText(
             batch = batch,
             font = sprites.font,
             layout = layout,
-            text = sim.beesRemaining.toString(),
+            text = cachedBeesRemainingText,
             leftX = beeR.x + 50f,
             centerY = beeR.centerY,
             scale = MeadowTypography.HUD_COUNTER,
             color = colors.textPrimary,
         )
 
-        val timeR = MeadowLayout.timerBadgeRect
-        val modeTag = if (sim.cozyMode) "COZY" else "PURE"
+        val timeR = chrome.timerBadgeRect
+        val elapsedWhole = sim.elapsedSeconds.coerceAtLeast(0f).roundToInt()
+        if (elapsedWhole != cachedTimerSec || sim.cozyMode != cachedTimerCozy) {
+            cachedTimerSec = elapsedWhole
+            cachedTimerCozy = sim.cozyMode
+            val modeTag = if (sim.cozyMode) "COZY" else "PURE"
+            cachedTimerText = "${formatWholeSeconds(elapsedWhole)}  $modeTag"
+        }
         GameUiPrimitives.drawCenteredText(
             batch = batch,
             font = sprites.font,
             layout = layout,
-            text = "${formatTime(sim.elapsedSeconds)}  $modeTag",
+            text = cachedTimerText,
             centerX = timeR.centerX,
             centerY = timeR.centerY,
             scale = MeadowTypography.HUD_TIMER,
@@ -166,7 +214,7 @@ class MeadowHudAndModals(
         )
 
         // Bottom Reveal / Flag icons & labels
-        val revR = MeadowLayout.revealTabRect
+        val revR = chrome.revealTabRect
         batch.draw(sprites.flowerDaisy, revR.x + 12f, revR.centerY - 13f, 26f, 26f)
         GameUiPrimitives.drawLeftText(
             batch = batch,
@@ -179,7 +227,7 @@ class MeadowHudAndModals(
             color = if (revealActive) colors.textOnAccentPrimary else colors.textPrimary,
         )
 
-        val flgR = MeadowLayout.flagTabRect
+        val flgR = chrome.flagTabRect
         batch.draw(sprites.markerFlag, flgR.x + 12f, flgR.centerY - 13f, 26f, 26f)
         GameUiPrimitives.drawLeftText(
             batch = batch,
@@ -193,15 +241,16 @@ class MeadowHudAndModals(
         )
 
         // Hint button icon + count
-        val hR = MeadowLayout.hintButtonRect
+        val hR = chrome.hintButtonRect
         batch.setColor(1f, 1f, 1f, if (hintReady) 1f else 0.35f)
         batch.draw(sprites.iconFirefly, hR.centerX - 15f, hR.y + 26f, 30f, 30f)
         batch.setColor(1f, 1f, 1f, 1f)
+        val hintText = if (sim.cozyMode) smallCountString(sim.hintsRemaining) else "-"
         GameUiPrimitives.drawCenteredText(
             batch = batch,
             font = sprites.font,
             layout = layout,
-            text = if (sim.cozyMode) "${sim.hintsRemaining}" else "-",
+            text = hintText,
             centerX = hR.centerX,
             centerY = hR.y + 13f,
             scale = MeadowTypography.HUD_BADGE_COUNT,
@@ -209,15 +258,16 @@ class MeadowHudAndModals(
         )
 
         // Shield pill icon + count
-        val sR = MeadowLayout.shieldBadgeRect
+        val sR = chrome.shieldBadgeRect
         batch.setColor(1f, 1f, 1f, if (shieldReady) 1f else 0.35f)
         batch.draw(sprites.iconHoneyJar, sR.centerX - 15f, sR.y + 26f, 30f, 30f)
         batch.setColor(1f, 1f, 1f, 1f)
+        val shieldText = if (sim.cozyMode) smallCountString(sim.honeyShieldsRemaining) else "-"
         GameUiPrimitives.drawCenteredText(
             batch = batch,
             font = sprites.font,
             layout = layout,
-            text = if (sim.cozyMode) "${sim.honeyShieldsRemaining}" else "-",
+            text = shieldText,
             centerX = sR.centerX,
             centerY = sR.y + 13f,
             scale = MeadowTypography.HUD_BADGE_COUNT,
@@ -225,7 +275,7 @@ class MeadowHudAndModals(
         )
 
         // Fit View button
-        val fR = MeadowLayout.fitViewButtonRect
+        val fR = chrome.fitViewButtonRect
         batch.setColor(1f, 1f, 1f, if (fitActive) 1f else 0.40f)
         batch.draw(sprites.iconFitView, fR.centerX - 15f, fR.y + 26f, 30f, 30f)
         batch.setColor(1f, 1f, 1f, 1f)
@@ -289,13 +339,9 @@ class MeadowHudAndModals(
             scale = 0.96f,
         )
 
-        val presets = listOf(
-            BoardPreset.SMALL_PATCH to MeadowLayout.presetSmallRect,
-            BoardPreset.WILDFLOWER_FIELD to MeadowLayout.presetFieldRect,
-            BoardPreset.GRAND_MEADOW to MeadowLayout.presetGrandRect,
-            BoardPreset.DAILY_MEADOW to MeadowLayout.presetDailyRect,
-        )
-        for ((preset, rect) in presets) {
+        for (i in READY_PRESETS.indices) {
+            val preset = READY_PRESETS[i]
+            val rect = READY_PRESET_RECTS[i]
             val selected = preset == selectedPreset
             GameUiPrimitives.drawCard(
                 shapes,
@@ -369,7 +415,9 @@ class MeadowHudAndModals(
             colors.textSecondary,
         )
 
-        for ((preset, rect) in presets) {
+        for (i in READY_PRESETS.indices) {
+            val preset = READY_PRESETS[i]
+            val rect = READY_PRESET_RECTS[i]
             val selected = preset == selectedPreset
             val iconTex = when (preset) {
                 BoardPreset.SMALL_PATCH -> sprites.flowerDaisy
@@ -386,13 +434,18 @@ class MeadowHudAndModals(
                 rect.x + 66f,
                 rect.centerY + 13f,
                 MeadowTypography.ROW_LABEL,
-                if (selected) colors.accentPrimary else colors.textPrimary,
+                if (selected) colors.accentPrimaryText else colors.textPrimary,
             )
             val subtitle = if (preset.isDaily) {
-                val status = if (dailyCompletedToday) "Done Today" else "12x16  30 Bees"
-                "$status  |  Streak: $dailyStreak"
+                if (cachedDailyDone != dailyCompletedToday || cachedDailyStreak != dailyStreak) {
+                    cachedDailyDone = dailyCompletedToday
+                    cachedDailyStreak = dailyStreak
+                    val status = if (dailyCompletedToday) "Done Today" else "12x16  30 Bees"
+                    cachedDailySubtitle = "$status  |  Streak: $dailyStreak"
+                }
+                cachedDailySubtitle
             } else {
-                "${preset.cols}x${preset.rows}  |  ${preset.bees} Bees"
+                STATIC_PRESET_SUBTITLES[i]
             }
             GameUiPrimitives.drawLeftText(
                 batch,
@@ -405,16 +458,20 @@ class MeadowHudAndModals(
                 colors.textSecondary,
             )
             val best = bestTimeLookup(preset, cozyMode)
-            val bestText = if (best != null) "Best ${formatTime(best)}" else "--:--"
+            val bestWhole = best?.coerceAtLeast(0f)?.roundToInt() ?: NO_TIME_SENTINEL
+            if (cachedPresetBestSec[i] != bestWhole) {
+                cachedPresetBestSec[i] = bestWhole
+                cachedPresetBestText[i] = if (bestWhole >= 0) "Best ${formatWholeSeconds(bestWhole)}" else "--:--"
+            }
             GameUiPrimitives.drawRightText(
                 batch,
                 sprites.font,
                 layout,
-                bestText,
+                cachedPresetBestText[i],
                 rect.right - 16f,
                 rect.centerY,
                 MeadowTypography.SUBTITLE,
-                if (best != null) colors.accentHoney else colors.textSecondary,
+                if (best != null) colors.accentHoneyText else colors.textSecondary,
             )
         }
 
@@ -465,11 +522,17 @@ class MeadowHudAndModals(
         )
 
         if (savedSnapshot != null) {
+            val snapSec = savedSnapshot.elapsedSeconds.coerceAtLeast(0f).roundToInt()
+            if (cachedResumePreset != savedSnapshot.preset || cachedResumeSec != snapSec) {
+                cachedResumePreset = savedSnapshot.preset
+                cachedResumeSec = snapSec
+                cachedResumeText = "RESUME ${savedSnapshot.preset.label.uppercase(Locale.US)} (${formatWholeSeconds(snapSec)})"
+            }
             GameUiPrimitives.drawCenteredText(
                 batch,
                 sprites.font,
                 layout,
-                "RESUME ${savedSnapshot.preset.label.uppercase(Locale.US)} (${formatTime(savedSnapshot.elapsedSeconds)})",
+                cachedResumeText,
                 MeadowLayout.resumeSavedRect.centerX,
                 MeadowLayout.resumeSavedRect.centerY,
                 MeadowTypography.BUTTON_RESUME,
@@ -530,11 +593,17 @@ class MeadowHudAndModals(
         batch.begin()
         val c = MeadowLayout.pauseCard
         GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "PAUSED", c.centerX, MeadowLayout.pauseTitleY, MeadowTypography.TITLE_LARGE, colors.textPrimary)
+        val pauseSec = sim.elapsedSeconds.coerceAtLeast(0f).roundToInt()
+        if (cachedPausePreset != sim.preset || cachedPauseSec != pauseSec) {
+            cachedPausePreset = sim.preset
+            cachedPauseSec = pauseSec
+            cachedPauseSubtitle = "${sim.preset.label}  |  ${formatWholeSeconds(pauseSec)}"
+        }
         GameUiPrimitives.drawCenteredText(
             batch,
             sprites.font,
             layout,
-            "${sim.preset.label}  |  ${formatTime(sim.elapsedSeconds)}",
+            cachedPauseSubtitle,
             c.centerX,
             MeadowLayout.pauseSubtitleY,
             MeadowTypography.SUBTITLE,
@@ -601,23 +670,53 @@ class MeadowHudAndModals(
             colors.textPrimary,
         )
 
-        val timeLine = "Time: ${formatTime(sim.elapsedSeconds)}   Best: ${if (bestTime != null) formatTime(bestTime) else "--:--"}"
-        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, timeLine, c.centerX, MeadowLayout.endTimeY, MeadowTypography.BODY_EMPHASIS, colors.textPrimary)
+        val endElapsedWhole = sim.elapsedSeconds.coerceAtLeast(0f).roundToInt()
+        val endBestWhole = bestTime?.coerceAtLeast(0f)?.roundToInt() ?: NO_TIME_SENTINEL
+        if (cachedEndElapsedSec != endElapsedWhole || cachedEndBestSec != endBestWhole) {
+            cachedEndElapsedSec = endElapsedWhole
+            cachedEndBestSec = endBestWhole
+            val bestStr = if (endBestWhole >= 0) formatWholeSeconds(endBestWhole) else "--:--"
+            cachedEndTimeLine = "Time: ${formatWholeSeconds(endElapsedWhole)}   Best: $bestStr"
+        }
+        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, cachedEndTimeLine, c.centerX, MeadowLayout.endTimeY, MeadowTypography.BODY_EMPHASIS, colors.textPrimary)
 
         if (isWin && sim.lastWinIsNewBest) {
-            GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "NEW BEST TIME!", c.centerX, MeadowLayout.endSummaryY, MeadowTypography.BODY_EMPHASIS, colors.accentHoney)
+            GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "NEW BEST TIME!", c.centerX, MeadowLayout.endSummaryY, MeadowTypography.BODY_EMPHASIS, colors.accentHoneyText)
         } else {
-            val modeSummary = "${sim.preset.label}  |  ${if (sim.cozyMode) "Cozy" else "Pure"}"
-            GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, modeSummary, c.centerX, MeadowLayout.endSummaryY, MeadowTypography.SUBTITLE, colors.textSecondary)
+            if (cachedEndPreset != sim.preset || cachedEndCozy != sim.cozyMode) {
+                cachedEndPreset = sim.preset
+                cachedEndCozy = sim.cozyMode
+                cachedEndModeSummary = "${sim.preset.label}  |  ${if (sim.cozyMode) "Cozy" else "Pure"}"
+            }
+            GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, cachedEndModeSummary, c.centerX, MeadowLayout.endSummaryY, MeadowTypography.SUBTITLE, colors.textSecondary)
         }
 
-        val detailLine = if (isWin) {
-            val medalNames = if (sim.lastEarnedMedals.isEmpty()) "Cleared" else sim.lastEarnedMedals.joinToString(" | ") { it.label }
-            if (sim.preset.isDaily) "Streak: $dailyStreak  |  $medalNames" else medalNames
-        } else {
-            "Flagged ${sim.flaggedCount} of ${sim.totalBees} sleepy bees"
+        var medalsMask = 0
+        for (i in 0 until sim.lastEarnedMedals.size) {
+            medalsMask = medalsMask or (1 shl sim.lastEarnedMedals[i].ordinal)
         }
-        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, detailLine, c.centerX, MeadowLayout.endDetailY, MeadowTypography.CAPTION, colors.textSecondary)
+        val flaggedNow = if (isWin) 0 else sim.flaggedCount
+        if (cachedEndDetailWin != isWin ||
+            cachedEndDetailDaily != sim.preset.isDaily ||
+            cachedEndDetailStreak != dailyStreak ||
+            cachedEndDetailMedalsMask != medalsMask ||
+            cachedEndDetailFlagged != flaggedNow ||
+            cachedEndDetailTotalBees != sim.totalBees
+        ) {
+            cachedEndDetailWin = isWin
+            cachedEndDetailDaily = sim.preset.isDaily
+            cachedEndDetailStreak = dailyStreak
+            cachedEndDetailMedalsMask = medalsMask
+            cachedEndDetailFlagged = flaggedNow
+            cachedEndDetailTotalBees = sim.totalBees
+            cachedEndDetailLine = if (isWin) {
+                val medalNames = if (sim.lastEarnedMedals.isEmpty()) "Cleared" else sim.lastEarnedMedals.joinToString(" | ") { it.label }
+                if (sim.preset.isDaily) "Streak: $dailyStreak  |  $medalNames" else medalNames
+            } else {
+                "Flagged $flaggedNow of ${sim.totalBees} sleepy bees"
+            }
+        }
+        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, cachedEndDetailLine, c.centerX, MeadowLayout.endDetailY, MeadowTypography.CAPTION, colors.textSecondary)
 
         GameUiPrimitives.drawCenteredText(
             batch,
@@ -667,19 +766,8 @@ class MeadowHudAndModals(
         shapes.begin(ShapeRenderer.ShapeType.Filled)
         GameUiPrimitives.drawCard(shapes, MeadowLayout.settingsCloseRect, colors.surfaceCardElevated, colors.borderSubtle, 12f, 1.5f)
         MeadowUiIcons.drawCloseIcon(shapes, MeadowLayout.settingsCloseRect.centerX, MeadowLayout.settingsCloseRect.centerY, colors.textPrimary, scale = 0.96f)
-        val rows = listOf(
-            MeadowLayout.settingsSoundRect,
-            MeadowLayout.settingsMusicRect,
-            MeadowLayout.settingsHapticsRect,
-            MeadowLayout.settingsThemeRect,
-            MeadowLayout.settingsReducedMotionRect,
-            MeadowLayout.settingsLongPressRect,
-            MeadowLayout.settingsChordRect,
-            MeadowLayout.settingsResetBestRect,
-            MeadowLayout.settingsAboutRect,
-        )
-        for (r in rows) {
-            GameUiPrimitives.drawCard(shapes, r, colors.surfaceCardElevated, colors.borderSubtle, 12f, 1.5f)
+        for (i in SETTINGS_ROW_RECTS.indices) {
+            GameUiPrimitives.drawCard(shapes, SETTINGS_ROW_RECTS[i], colors.surfaceCardElevated, colors.borderSubtle, 12f, 1.5f)
         }
 
         // Leading category icons with crisp muted/off states (theme-aware colors for Sunny Day + Twilight)
@@ -719,7 +807,7 @@ class MeadowHudAndModals(
                 shapes = shapes,
                 cx = MeadowLayout.settingsThemeRect.x + iconOx,
                 cy = MeadowLayout.settingsThemeRect.centerY,
-                color = colors.accentHoney,
+                color = colors.accentHoneyText,
                 scale = 0.90f,
             )
         } else {
@@ -727,7 +815,7 @@ class MeadowHudAndModals(
                 shapes = shapes,
                 cx = MeadowLayout.settingsThemeRect.x + iconOx,
                 cy = MeadowLayout.settingsThemeRect.centerY,
-                color = colors.accentHoney,
+                color = colors.accentHoneyText,
                 bgCutout = bgCut,
                 scale = 0.90f,
             )
@@ -788,7 +876,7 @@ class MeadowHudAndModals(
         drawSettingRow(batch, MeadowLayout.settingsChordRect, "Tap-to-Chord", if (settings.tapToChordEnabled) "ON" else "OFF", settings.tapToChordEnabled, colors)
 
         val labelInset = MeadowLayout.SETTINGS_ROW_LABEL_INSET
-        GameUiPrimitives.drawLeftText(batch, sprites.font, layout, "Reset Best Times", MeadowLayout.settingsResetBestRect.x + labelInset, MeadowLayout.settingsResetBestRect.centerY, MeadowTypography.ROW_LABEL, colors.accentDanger)
+        GameUiPrimitives.drawLeftText(batch, sprites.font, layout, "Reset Best Times", MeadowLayout.settingsResetBestRect.x + labelInset, MeadowLayout.settingsResetBestRect.centerY, MeadowTypography.ROW_LABEL, colors.accentDangerText)
         GameUiPrimitives.drawLeftText(batch, sprites.font, layout, "About Meadow Minesweeper", MeadowLayout.settingsAboutRect.x + labelInset, MeadowLayout.settingsAboutRect.centerY, MeadowTypography.ROW_LABEL, colors.textPrimary)
 
         GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "DONE", MeadowLayout.settingsDoneRect.centerX, MeadowLayout.settingsDoneRect.centerY, MeadowTypography.CTA_PRIMARY, colors.textOnAccentPrimary)
@@ -849,21 +937,26 @@ class MeadowHudAndModals(
         val logoSize = MeadowLayout.ABOUT_LOGO_SIZE
         batch.draw(sprites.happyPuppyLogo, c.centerX - logoSize * 0.5f, MeadowLayout.aboutLogoY, logoSize, logoSize)
         GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "MEADOW MINESWEEPER", c.centerX, MeadowLayout.aboutNameY, MeadowTypography.ABOUT_APP_NAME, colors.textPrimary)
+        if (cachedAboutVersionName != buildInfo.versionName || cachedAboutVersionCode != buildInfo.versionCode) {
+            cachedAboutVersionName = buildInfo.versionName
+            cachedAboutVersionCode = buildInfo.versionCode
+            cachedAboutVersionText = "v${buildInfo.versionName} (${buildInfo.versionCode})"
+        }
         GameUiPrimitives.drawCenteredText(
             batch,
             sprites.font,
             layout,
-            "v${buildInfo.versionName} (${buildInfo.versionCode})",
+            cachedAboutVersionText,
             c.centerX,
             MeadowLayout.aboutVersionY,
             MeadowTypography.BODY_EMPHASIS,
-            colors.accentPrimary,
+            colors.accentPrimaryText,
         )
         GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "Cozy no-guess wildflower minesweeper", c.centerX, MeadowLayout.aboutTaglineY, MeadowTypography.SUBTITLE, colors.textSecondary)
-        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "Offline - Ad-free - No data collected", pill.centerX, pill.centerY, MeadowTypography.SUBTITLE, colors.accentHoney)
+        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "Offline - Ad-free - No data collected", pill.centerX, pill.centerY, MeadowTypography.SUBTITLE, colors.accentHoneyText)
         GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "MIT License - Happy Puppy Apps", c.centerX, MeadowLayout.aboutLicenseY, MeadowTypography.CAPTION, colors.textSecondary)
 
-        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "RATE ON PLAY", MeadowLayout.aboutRateRect.centerX, MeadowLayout.aboutRateRect.centerY, MeadowTypography.BUTTON_SECONDARY, colors.accentHoney)
+        GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "RATE ON PLAY", MeadowLayout.aboutRateRect.centerX, MeadowLayout.aboutRateRect.centerY, MeadowTypography.BUTTON_SECONDARY, colors.accentHoneyText)
         GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "PRIVACY POLICY", MeadowLayout.aboutPrivacyRect.centerX, MeadowLayout.aboutPrivacyRect.centerY, MeadowTypography.BUTTON_SECONDARY, colors.textPrimary)
         GameUiPrimitives.drawCenteredText(batch, sprites.font, layout, "CLOSE", MeadowLayout.aboutCloseRect.centerX, MeadowLayout.aboutCloseRect.centerY, MeadowTypography.CTA_PRIMARY, colors.textOnAccentPrimary)
         batch.end()
@@ -946,16 +1039,65 @@ class MeadowHudAndModals(
             rect.right - valueInset,
             rect.centerY,
             MeadowTypography.ROW_LABEL,
-            if (highlighted) colors.accentPrimary else colors.textSecondary,
+            if (highlighted) colors.accentPrimaryText else colors.textSecondary,
         )
     }
 
     companion object {
-        fun formatTime(seconds: Float): String {
-            val total = seconds.coerceAtLeast(0f).roundToInt()
+        private const val NO_TIME_SENTINEL = -1
+
+        private val READY_PRESETS = arrayOf(
+            BoardPreset.SMALL_PATCH,
+            BoardPreset.WILDFLOWER_FIELD,
+            BoardPreset.GRAND_MEADOW,
+            BoardPreset.DAILY_MEADOW,
+        )
+
+        private val READY_PRESET_RECTS = arrayOf(
+            MeadowLayout.presetSmallRect,
+            MeadowLayout.presetFieldRect,
+            MeadowLayout.presetGrandRect,
+            MeadowLayout.presetDailyRect,
+        )
+
+        private val STATIC_PRESET_SUBTITLES = arrayOf(
+            "${BoardPreset.SMALL_PATCH.cols}x${BoardPreset.SMALL_PATCH.rows}  |  ${BoardPreset.SMALL_PATCH.bees} Bees",
+            "${BoardPreset.WILDFLOWER_FIELD.cols}x${BoardPreset.WILDFLOWER_FIELD.rows}  |  ${BoardPreset.WILDFLOWER_FIELD.bees} Bees",
+            "${BoardPreset.GRAND_MEADOW.cols}x${BoardPreset.GRAND_MEADOW.rows}  |  ${BoardPreset.GRAND_MEADOW.bees} Bees",
+            "",
+        )
+
+        private val SETTINGS_ROW_RECTS = arrayOf(
+            MeadowLayout.settingsSoundRect,
+            MeadowLayout.settingsMusicRect,
+            MeadowLayout.settingsHapticsRect,
+            MeadowLayout.settingsThemeRect,
+            MeadowLayout.settingsReducedMotionRect,
+            MeadowLayout.settingsLongPressRect,
+            MeadowLayout.settingsChordRect,
+            MeadowLayout.settingsResetBestRect,
+            MeadowLayout.settingsAboutRect,
+        )
+
+        private val SMALL_COUNT_STRINGS = arrayOf("0", "1", "2", "3", "4", "5", "6", "7", "8", "9")
+
+        private fun smallCountString(n: Int): String =
+            if (n in SMALL_COUNT_STRINGS.indices) SMALL_COUNT_STRINGS[n] else n.toString()
+
+        private fun formatWholeSeconds(totalSeconds: Int): String {
+            val total = totalSeconds.coerceAtLeast(0)
             val mins = (total / 60).coerceAtMost(99)
             val secs = total % 60
-            return String.format(Locale.US, "%02d:%02d", mins, secs)
+            return buildString(5) {
+                append(('0'.code + mins / 10).toChar())
+                append(('0'.code + mins % 10).toChar())
+                append(':')
+                append(('0'.code + secs / 10).toChar())
+                append(('0'.code + secs % 10).toChar())
+            }
         }
+
+        fun formatTime(seconds: Float): String =
+            formatWholeSeconds(seconds.coerceAtLeast(0f).roundToInt())
     }
 }

@@ -20,6 +20,9 @@ class AndroidLauncher : AndroidApplication() {
     @Volatile
     private var firstFrameRendered: Boolean = false
 
+    @Volatile
+    private var cachedSystemReducedMotion: Boolean = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         val splashStartMs = SystemClock.uptimeMillis()
@@ -27,28 +30,89 @@ class AndroidLauncher : AndroidApplication() {
             !firstFrameRendered && (SystemClock.uptimeMillis() - splashStartMs) < SPLASH_MAX_HOLD_MS
         }
         super.onCreate(savedInstanceState)
+        cachedSystemReducedMotion = readSystemReducedMotion()
         configureEdgeToEdgeSystemBars()
         val config = AndroidApplicationConfiguration().apply {
             useAccelerometer = false
             useCompass = false
             useImmersiveMode = true
         }
-        initialize(
-            MeadowMinesweeperGdxGame(
-                buildInfo = readBuildInfo(),
-                onOpenPrivacyPolicy = { openExternalUrl(MeadowMinesweeperGdxGame.PRIVACY_POLICY_URL) },
-                onRateApp = { openPlayStore() },
-                onFirstFrameRendered = { firstFrameRendered = true },
-            ),
-            config,
+        val gdxGame = MeadowMinesweeperGdxGame(
+            buildInfo = readBuildInfo(),
+            onOpenPrivacyPolicy = { openExternalUrl(MeadowMinesweeperGdxGame.PRIVACY_POLICY_URL) },
+            onRateApp = { openPlayStore() },
+            onFirstFrameRendered = { firstFrameRendered = true },
         )
+        initialize(gdxGame, config)
+        attachSafeAreaInsetsListener(gdxGame)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        cachedSystemReducedMotion = readSystemReducedMotion()
+        window.decorView.requestApplyInsets()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) {
+            cachedSystemReducedMotion = readSystemReducedMotion()
             configureEdgeToEdgeSystemBars()
+            window.decorView.requestApplyInsets()
         }
+    }
+
+    private fun attachSafeAreaInsetsListener(gdxGame: MeadowMinesweeperGdxGame) {
+        val decor = window.decorView
+        decor.setOnApplyWindowInsetsListener { view, insets ->
+            forwardSafeAreaInsets(gdxGame, insets)
+            view.onApplyWindowInsets(insets)
+        }
+        decor.rootWindowInsets?.let { forwardSafeAreaInsets(gdxGame, it) }
+        decor.requestApplyInsets()
+    }
+
+    private fun forwardSafeAreaInsets(gdxGame: MeadowMinesweeperGdxGame, insets: WindowInsets) {
+        val left: Int
+        val top: Int
+        val right: Int
+        val bottom: Int
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val cutout = insets.getInsets(WindowInsets.Type.displayCutout())
+            val gestures = insets.getInsets(WindowInsets.Type.systemGestures())
+            left = cutout.left
+            top = maxOf(cutout.top, gestures.top)
+            right = cutout.right
+            bottom = maxOf(cutout.bottom, gestures.bottom)
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            val dc = insets.displayCutout
+            @Suppress("DEPRECATION")
+            val gestureTop = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                insets.systemGestureInsets.top
+            } else {
+                insets.stableInsetTop
+            }
+            @Suppress("DEPRECATION")
+            val gestureBottom = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                insets.systemGestureInsets.bottom
+            } else {
+                insets.stableInsetBottom
+            }
+            left = dc?.safeInsetLeft ?: 0
+            top = maxOf(dc?.safeInsetTop ?: 0, gestureTop)
+            right = dc?.safeInsetRight ?: 0
+            bottom = maxOf(dc?.safeInsetBottom ?: 0, gestureBottom)
+        } else {
+            @Suppress("DEPRECATION")
+            val stableTop = insets.stableInsetTop
+            @Suppress("DEPRECATION")
+            val stableBottom = insets.stableInsetBottom
+            left = 0
+            top = stableTop
+            right = 0
+            bottom = stableBottom
+        }
+        gdxGame.updateSafeAreaInsetsPx(left, top, right, bottom)
     }
 
     private fun configureEdgeToEdgeSystemBars() {
@@ -122,8 +186,8 @@ class AndroidLauncher : AndroidApplication() {
         return AppBuildInfo(
             versionName = vName,
             versionCode = vCode,
-            systemReducedMotion = readSystemReducedMotion(),
-            systemReducedMotionProvider = ::readSystemReducedMotion,
+            systemReducedMotion = cachedSystemReducedMotion,
+            systemReducedMotionProvider = { cachedSystemReducedMotion },
         )
     }
 

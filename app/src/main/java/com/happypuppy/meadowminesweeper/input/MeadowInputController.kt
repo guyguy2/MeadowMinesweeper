@@ -148,31 +148,32 @@ class MeadowInputController(
 
         // Gameplay HUD & Bottom bar
         if (pointer1Id == -1) {
-            if (MeadowLayout.pauseButtonRect.contains(wx, wy)) {
+            val chrome = MeadowLayout.activeChrome
+            if (chrome.pauseButtonRect.contains(wx, wy)) {
                 host.onUiClick()
                 sim.pauseGame()
                 return true
             }
-            if (MeadowLayout.revealTabRect.contains(wx, wy)) {
+            if (chrome.revealTabRect.contains(wx, wy)) {
                 host.onUiClick()
                 sim.setActionMode(ActionMode.REVEAL)
                 return true
             }
-            if (MeadowLayout.flagTabRect.contains(wx, wy)) {
+            if (chrome.flagTabRect.contains(wx, wy)) {
                 host.onUiClick()
                 sim.setActionMode(ActionMode.FLAG)
                 return true
             }
-            if (MeadowLayout.hintButtonRect.contains(wx, wy)) {
+            if (chrome.hintButtonRect.contains(wx, wy)) {
                 host.onHintPressed()
                 return true
             }
-            if (MeadowLayout.fitViewButtonRect.contains(wx, wy)) {
+            if (chrome.fitViewButtonRect.contains(wx, wy)) {
                 host.onFitViewPressed()
                 return true
             }
 
-            if (MeadowLayout.playfieldRect.contains(wx, wy)) {
+            if (chrome.playfieldRect.contains(wx, wy)) {
                 pointer1Id = pointer
                 p1Start.set(wx, wy)
                 p1Last.set(wx, wy)

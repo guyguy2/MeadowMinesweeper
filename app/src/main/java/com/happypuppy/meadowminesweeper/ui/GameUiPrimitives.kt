@@ -23,10 +23,13 @@ class ThemeGdxColors(palette: MeadowPalette) {
     val textPrimary: Color = palette.textPrimary.toGdx()
     val textSecondary: Color = palette.textSecondary.toGdx()
     val accentPrimary: Color = palette.accentPrimary.toGdx()
+    val accentPrimaryText: Color = palette.accentPrimaryText.toGdx()
     val textOnAccentPrimary: Color = palette.textOnAccentPrimary.toGdx()
     val accentHoney: Color = palette.accentHoney.toGdx()
+    val accentHoneyText: Color = palette.accentHoneyText.toGdx()
     val textOnAccentHoney: Color = palette.textOnAccentHoney.toGdx()
     val accentDanger: Color = palette.accentDanger.toGdx()
+    val accentDangerText: Color = palette.accentDangerText.toGdx()
     val textOnAccentDanger: Color = palette.textOnAccentDanger.toGdx()
     val tileRevealedFill: Color = palette.tileRevealedFill.toGdx()
     val numeralColors: Array<Color> = Array(palette.numeralColors.size) { i ->

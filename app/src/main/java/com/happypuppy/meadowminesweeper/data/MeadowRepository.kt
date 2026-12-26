@@ -3,6 +3,8 @@ package com.happypuppy.meadowminesweeper.data
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.Preferences
 import com.happypuppy.meadowminesweeper.sim.BoardPreset
+import com.happypuppy.meadowminesweeper.sim.DailySeedHelper
+import com.happypuppy.meadowminesweeper.sim.DailyStreakState
 import com.happypuppy.meadowminesweeper.sim.GameSettings
 import com.happypuppy.meadowminesweeper.sim.LongPressSpeed
 import com.happypuppy.meadowminesweeper.sim.MeadowSaveCodec
@@ -14,11 +16,10 @@ import com.happypuppy.meadowminesweeper.sim.SavedBoardSnapshot
  * best times (Cozy vs Pure per preset), Daily Meadow streaks, and active board snapshots.
  */
 class MeadowRepository(
-    private val systemReducedMotionProvider: () -> Boolean = { false },
+    private val prefsProvider: () -> Preferences = { Gdx.app.getPreferences(PREFS_NAME) },
 ) {
-    private val prefs: Preferences by lazy {
-        Gdx.app.getPreferences(PREFS_NAME)
-    }
+    private val prefs: Preferences by lazy { prefsProvider() }
+    private val bestTimeCache = FloatArray(BoardPreset.entries.size * 2) { UNSET_BEST_TIME }
 
     fun loadSettings(): GameSettings {
         return try {
@@ -27,12 +28,12 @@ class MeadowRepository(
                 musicEnabled = prefs.getBoolean(KEY_MUSIC, true),
                 hapticsEnabled = prefs.getBoolean(KEY_HAPTICS, true),
                 theme = MeadowThemeId.fromId(prefs.getString(KEY_THEME, MeadowThemeId.SUNNY_DAY.id)),
-                reducedMotion = prefs.getBoolean(KEY_REDUCED_MOTION, false) || systemReducedMotionProvider(),
+                reducedMotion = prefs.getBoolean(KEY_REDUCED_MOTION, false),
                 longPressSpeed = LongPressSpeed.fromId(prefs.getString(KEY_LONG_PRESS, LongPressSpeed.NORMAL.id)),
                 tapToChordEnabled = prefs.getBoolean(KEY_TAP_TO_CHORD, true),
             )
         } catch (_: Exception) {
-            GameSettings(reducedMotion = systemReducedMotionProvider())
+            GameSettings()
         }
     }
 
@@ -58,12 +59,18 @@ class MeadowRepository(
     }
 
     fun loadBestTime(preset: BoardPreset, cozyMode: Boolean): Float? {
-        return try {
-            val v = prefs.getFloat(bestTimeKey(preset, cozyMode), -1f)
-            if (v > 0f) v else null
-        } catch (_: Exception) {
-            null
+        val idx = bestTimeCacheIndex(preset, cozyMode)
+        var cached = bestTimeCache[idx]
+        if (cached == UNSET_BEST_TIME) {
+            cached = try {
+                val v = prefs.getFloat(bestTimeKey(preset, cozyMode), NO_BEST_TIME)
+                if (v > 0f) v else NO_BEST_TIME
+            } catch (_: Exception) {
+                NO_BEST_TIME
+            }
+            bestTimeCache[idx] = cached
         }
+        return if (cached > 0f) cached else null
     }
 
     fun recordBestTime(preset: BoardPreset, cozyMode: Boolean, seconds: Float): Boolean {
@@ -76,12 +83,16 @@ class MeadowRepository(
             } catch (_: Exception) {
                 return false
             }
+            bestTimeCache[bestTimeCacheIndex(preset, cozyMode)] = seconds
             return true
         }
         return false
     }
 
     fun resetBestTimes() {
+        for (i in bestTimeCache.indices) {
+            bestTimeCache[i] = NO_BEST_TIME
+        }
         try {
             for (preset in BoardPreset.entries) {
                 prefs.remove(bestTimeKey(preset, true))
@@ -105,22 +116,23 @@ class MeadowRepository(
         0
     }
 
-    fun recordDailyWin(todayIso: String, yesterdayIso: String): Int {
-        val lastDate = loadDailyCompletedDate()
-        val prevStreak = loadDailyStreak()
-        val nextStreak = when (lastDate) {
-            todayIso -> prevStreak.coerceAtLeast(1)
-            yesterdayIso -> prevStreak + 1
-            else -> 1
-        }
+    fun recordDailyWin(boardDateIso: String): DailyStreakState {
+        val current = DailyStreakState(
+            lastCompletedDate = loadDailyCompletedDate(),
+            streak = loadDailyStreak(),
+        )
+        val next = DailySeedHelper.recordDailyWin(current, boardDateIso)
         try {
-            prefs.putString(KEY_DAILY_DATE, todayIso)
-            prefs.putInteger(KEY_DAILY_STREAK, nextStreak)
+            val savedDate = next.lastCompletedDate
+            if (savedDate != null) {
+                prefs.putString(KEY_DAILY_DATE, savedDate)
+            }
+            prefs.putInteger(KEY_DAILY_STREAK, next.streak)
             prefs.flush()
         } catch (_: Exception) {
             // Ignore safely.
         }
-        return nextStreak
+        return next
     }
 
     fun saveSnapshot(snapshot: SavedBoardSnapshot?) {
@@ -145,10 +157,15 @@ class MeadowRepository(
         }
     }
 
+    private fun bestTimeCacheIndex(preset: BoardPreset, cozyMode: Boolean): Int =
+        preset.ordinal * 2 + if (cozyMode) 0 else 1
+
     private fun bestTimeKey(preset: BoardPreset, cozyMode: Boolean): String =
         "best_${preset.id}_${if (cozyMode) "cozy" else "pure"}"
 
     companion object {
+        private const val UNSET_BEST_TIME = -2f
+        private const val NO_BEST_TIME = -1f
         private const val PREFS_NAME = "meadow_minesweeper_prefs"
         private const val KEY_SOUND = "sound_enabled"
         private const val KEY_MUSIC = "music_enabled"

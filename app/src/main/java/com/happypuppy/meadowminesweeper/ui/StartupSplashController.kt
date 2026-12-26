@@ -1,5 +1,7 @@
 package com.happypuppy.meadowminesweeper.ui
 
+import com.happypuppy.meadowminesweeper.sim.GamePhase
+
 /**
  * Pure-Kotlin startup splash timing and transition controller (zero Android or libGDX imports).
  *
@@ -33,6 +35,9 @@ class StartupSplashController(
             val contentOutEnd = fadeInDuration + holdDuration + fadeOutDuration * 0.5f
             return elapsed >= contentOutEnd
         }
+
+    fun shouldRenderReadyOverlay(phase: GamePhase): Boolean =
+        phase == GamePhase.READY || (phase == GamePhase.INTRO && isRevealingUnderlying)
 
     val contentAlpha: Float
         get() {

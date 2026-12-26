@@ -49,4 +49,35 @@ class MeadowThemeContrastTest {
             assertTrue("${palette.themeId} dangerBtn $dangerBtn < 4.5", dangerBtn >= 4.5)
         }
     }
+
+    @Test
+    fun borderSubtleMeetsNonTextWcagAaInBothThemes() {
+        for (palette in listOf(MeadowTheme.SUNNY_DAY, MeadowTheme.TWILIGHT_GARDEN)) {
+            val borderHud = palette.borderSubtle.contrastRatio(palette.surfaceHud)
+            val borderElev = palette.borderSubtle.contrastRatio(palette.surfaceCardElevated)
+            assertTrue("${palette.themeId} borderSubtle/hud $borderHud < 3.0", borderHud >= 3.0)
+            assertTrue("${palette.themeId} borderSubtle/elev $borderElev < 3.0", borderElev >= 3.0)
+        }
+    }
+
+    @Test
+    fun accentTextTokensMeetWcagAaOnBothSurfacesInBothThemes() {
+        for (palette in listOf(MeadowTheme.SUNNY_DAY, MeadowTheme.TWILIGHT_GARDEN)) {
+            val surfaces = listOf("surfaceHud" to palette.surfaceHud, "surfaceCardElevated" to palette.surfaceCardElevated)
+            val accents = listOf(
+                "accentPrimaryText" to palette.accentPrimaryText,
+                "accentHoneyText" to palette.accentHoneyText,
+                "accentDangerText" to palette.accentDangerText,
+            )
+            for ((accentName, accentColor) in accents) {
+                for ((surfaceName, surfaceColor) in surfaces) {
+                    val ratio = accentColor.contrastRatio(surfaceColor)
+                    assertTrue(
+                        "${palette.themeId} $accentName/$surfaceName contrast $ratio < 4.5",
+                        ratio >= 4.5,
+                    )
+                }
+            }
+        }
+    }
 }

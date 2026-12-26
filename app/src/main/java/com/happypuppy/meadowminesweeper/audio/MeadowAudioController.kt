@@ -19,14 +19,21 @@ enum class HapticType(val durationMs: Int) {
  * Cooldown-throttled SFX, ascending pentatonic cascade chimes, dual-theme cozy BGM,
  * and settings-gated haptic feedback for Meadow Minesweeper.
  */
-class MeadowAudioController {
+class MeadowAudioController(
+    initialDayMusic: Music? = null,
+    initialTwilightMusic: Music? = null,
+) {
     private val sfxMap = HashMap<String, Sound>()
     private val bloomChimes = ArrayList<Sound>(6)
     private val lastPlayedMs = HashMap<String, Long>()
 
-    private var dayMusic: Music? = null
-    private var twilightMusic: Music? = null
-    private var activeThemeMusic: MeadowThemeId? = null
+    private var dayMusic: Music? = initialDayMusic
+    private var twilightMusic: Music? = initialTwilightMusic
+
+    private var lastShouldPlay: Boolean? = null
+    private var lastTheme: MeadowThemeId? = null
+    private var lastVolume: Float = -1f
+    private var needsResumeSync: Boolean = true
 
     fun load() {
         val names = listOf(
@@ -42,19 +49,38 @@ class MeadowAudioController {
             "ui_click",
         )
         for (name in names) {
-            sfxMap[name] = Gdx.audio.newSound(Gdx.files.internal("sfx/$name.wav"))
+            try {
+                sfxMap[name] = Gdx.audio.newSound(Gdx.files.internal("sfx/$name.wav"))
+            } catch (e: RuntimeException) {
+                logAudioError("load sfx/$name", e)
+            }
         }
         for (i in 1..6) {
-            bloomChimes.add(Gdx.audio.newSound(Gdx.files.internal("sfx/bloom_chime_$i.wav")))
+            try {
+                bloomChimes.add(Gdx.audio.newSound(Gdx.files.internal("sfx/bloom_chime_$i.wav")))
+            } catch (e: RuntimeException) {
+                logAudioError("load bloom_chime_$i", e)
+            }
         }
-        dayMusic = Gdx.audio.newMusic(Gdx.files.internal("music/meadow_day_loop.wav")).apply {
-            isLooping = true
-            volume = BGM_VOLUME
+        dayMusic = try {
+            Gdx.audio.newMusic(Gdx.files.internal("music/meadow_day_loop.wav")).apply {
+                isLooping = true
+                volume = BGM_VOLUME
+            }
+        } catch (e: RuntimeException) {
+            logAudioError("load dayMusic", e)
+            null
         }
-        twilightMusic = Gdx.audio.newMusic(Gdx.files.internal("music/meadow_twilight_loop.wav")).apply {
-            isLooping = true
-            volume = BGM_VOLUME
+        twilightMusic = try {
+            Gdx.audio.newMusic(Gdx.files.internal("music/meadow_twilight_loop.wav")).apply {
+                isLooping = true
+                volume = BGM_VOLUME
+            }
+        } catch (e: RuntimeException) {
+            logAudioError("load twilightMusic", e)
+            null
         }
+        needsResumeSync = true
     }
 
     fun playSfx(key: String, settings: GameSettings, volume: Float = 0.85f) {
@@ -64,7 +90,11 @@ class MeadowAudioController {
         val prev = lastPlayedMs[key] ?: 0L
         if (now - prev < COOLDOWN_MS) return
         lastPlayedMs[key] = now
-        sound.play(volume)
+        try {
+            sound.play(volume)
+        } catch (e: RuntimeException) {
+            logAudioError("playSfx:$key", e)
+        }
     }
 
     fun playBloomChime(waveRing: Int, settings: GameSettings) {
@@ -74,67 +104,139 @@ class MeadowAudioController {
         if (now - prev < COOLDOWN_MS) return
         lastPlayedMs[KEY_BLOOM_CHIME] = now
         val noteIndex = waveRing.coerceIn(0, bloomChimes.lastIndex)
-        bloomChimes[noteIndex].play(0.78f)
+        try {
+            bloomChimes[noteIndex].play(0.78f)
+        } catch (e: RuntimeException) {
+            logAudioError("playBloomChime", e)
+        }
     }
 
     fun updateMusic(phase: GamePhase, settings: GameSettings) {
         val shouldPlay = settings.musicEnabled &&
             (phase == GamePhase.READY || phase == GamePhase.PLAYING || phase == GamePhase.PAUSED)
-        if (!shouldPlay) {
-            pauseMusic()
+        val targetVolume = if (phase == GamePhase.PAUSED) BGM_PAUSED_VOLUME else BGM_VOLUME
+        val wantedTheme = settings.theme
+
+        if (!needsResumeSync &&
+            lastShouldPlay == shouldPlay &&
+            (!shouldPlay || (lastTheme == wantedTheme && lastVolume == targetVolume))
+        ) {
             return
         }
 
-        val targetVolume = if (phase == GamePhase.PAUSED) BGM_PAUSED_VOLUME else BGM_VOLUME
-        val wantedTheme = settings.theme
+        if (!shouldPlay) {
+            pauseMusicInternal()
+            lastShouldPlay = false
+            needsResumeSync = false
+            return
+        }
+
         val active = if (wantedTheme == MeadowThemeId.SUNNY_DAY) dayMusic else twilightMusic
         val other = if (wantedTheme == MeadowThemeId.SUNNY_DAY) twilightMusic else dayMusic
 
-        if (other?.isPlaying == true) {
-            other.pause()
-        }
-        if (active != null) {
-            active.volume = targetVolume
-            if (!active.isPlaying) {
-                active.play()
+        try {
+            if (other?.isPlaying == true) {
+                other.pause()
             }
-            activeThemeMusic = wantedTheme
+            if (active != null) {
+                active.volume = targetVolume
+                if (!active.isPlaying) {
+                    active.play()
+                }
+            }
+            lastShouldPlay = true
+            lastTheme = wantedTheme
+            lastVolume = targetVolume
+            needsResumeSync = false
+        } catch (e: RuntimeException) {
+            needsResumeSync = true
+            logAudioError("updateMusic", e)
         }
     }
 
     fun pauseMusic() {
-        if (dayMusic?.isPlaying == true) dayMusic?.pause()
-        if (twilightMusic?.isPlaying == true) twilightMusic?.pause()
+        pauseMusicInternal()
+        lastShouldPlay = false
+        needsResumeSync = true
+    }
+
+    private fun pauseMusicInternal() {
+        try {
+            if (dayMusic?.isPlaying == true) dayMusic?.pause()
+        } catch (e: RuntimeException) {
+            logAudioError("pause dayMusic", e)
+        }
+        try {
+            if (twilightMusic?.isPlaying == true) twilightMusic?.pause()
+        } catch (e: RuntimeException) {
+            logAudioError("pause twilightMusic", e)
+        }
     }
 
     fun stopAllSfx() {
         for (sound in sfxMap.values) {
-            sound.stop()
+            try {
+                sound.stop()
+            } catch (e: RuntimeException) {
+                logAudioError("stopAllSfx", e)
+            }
         }
-        for (chime in bloomChimes) {
-            chime.stop()
+        for (i in 0 until bloomChimes.size) {
+            try {
+                bloomChimes[i].stop()
+            } catch (e: RuntimeException) {
+                logAudioError("stopBloomChime", e)
+            }
         }
     }
 
     fun vibrate(type: HapticType, settings: GameSettings) {
         if (!settings.hapticsEnabled) return
-        Gdx.input.vibrate(type.durationMs)
+        try {
+            Gdx.input.vibrate(type.durationMs)
+        } catch (e: RuntimeException) {
+            logAudioError("vibrate", e)
+        }
     }
 
     fun dispose() {
         stopAllSfx()
         for (sound in sfxMap.values) {
-            sound.dispose()
+            try {
+                sound.dispose()
+            } catch (e: RuntimeException) {
+                logAudioError("dispose sfx", e)
+            }
         }
         sfxMap.clear()
-        for (chime in bloomChimes) {
-            chime.dispose()
+        for (i in 0 until bloomChimes.size) {
+            try {
+                bloomChimes[i].dispose()
+            } catch (e: RuntimeException) {
+                logAudioError("dispose bloomChime", e)
+            }
         }
         bloomChimes.clear()
-        dayMusic?.dispose()
+        try {
+            dayMusic?.dispose()
+        } catch (e: RuntimeException) {
+            logAudioError("dispose dayMusic", e)
+        }
         dayMusic = null
-        twilightMusic?.dispose()
+        try {
+            twilightMusic?.dispose()
+        } catch (e: RuntimeException) {
+            logAudioError("dispose twilightMusic", e)
+        }
         twilightMusic = null
+        lastShouldPlay = null
+        lastTheme = null
+        lastVolume = -1f
+        needsResumeSync = true
+    }
+
+    private fun logAudioError(op: String, e: RuntimeException) {
+        Gdx.app?.error("MeadowAudio", "Audio error during $op: ${e.message}")
     }
 
     companion object {

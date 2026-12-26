@@ -272,4 +272,44 @@ class MeadowSimulationTest {
         assertEquals(CellState.HONEY_SEALED, sim.cellAt(bee.x, bee.y)!!.state)
         assertTrue(sim.chord(clue!!.x, clue.y))
     }
+
+    @Test
+    fun preFirstTapHintIsClearedWhenPlayerRevealsDifferentCell() {
+        val sim = MeadowSimulation()
+        sim.startNewBoard(BoardPreset.SMALL_PATCH, cozyMode = true, seed = 141L)
+        val starter = sim.useHint()
+        assertNotNull(starter)
+        assertEquals(sim.width / 2, starter!!.x)
+        assertEquals(sim.height / 2, starter.y)
+
+        assertTrue(sim.reveal(0, 0))
+        assertNull("Pre-first-tap starter hint must clear after first reveal at a different tile", sim.activeHint)
+    }
+
+    @Test
+    fun zeroCascadeClearsActiveHintOnCascadedCell() {
+        val sim = MeadowSimulation()
+        // Find a board where after first tap, there is a covered 0-cell adjacent to another covered safe cell
+        var verified = false
+        for (seed in 150L..250L) {
+            sim.startNewBoard(BoardPreset.SMALL_PATCH, cozyMode = true, seed = seed)
+            sim.reveal(0, 0)
+            val deduction = sim.useHint() ?: continue
+            if (deduction.kind != HintKind.SAFE_TO_REVEAL && deduction.kind != HintKind.FALLBACK_SAFE) continue
+            // Look for a covered 0-adjacent cell that is a neighbor of the hinted cell
+            val zeroNeighbor = (-1..1).flatMap { dy ->
+                (-1..1).mapNotNull { dx ->
+                    if (dx == 0 && dy == 0) null else sim.cellAt(deduction.x + dx, deduction.y + dy)
+                }
+            }.firstOrNull { !it.hasBee && it.state == CellState.COVERED && it.adjacentBees == 0 }
+                ?: continue
+
+            assertTrue(sim.reveal(zeroNeighbor.x, zeroNeighbor.y))
+            assertEquals(CellState.REVEALED, sim.cellAt(deduction.x, deduction.y)!!.state)
+            assertNull("Active hint must clear when revealed indirectly via zero-cascade", sim.activeHint)
+            verified = true
+            break
+        }
+        assertTrue("Expected to find a seed with a zero-cascade reaching the hinted cell", verified)
+    }
 }

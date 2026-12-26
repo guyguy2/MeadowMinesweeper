@@ -127,7 +127,7 @@ class MeadowWorldRenderer(
 
     fun spawnVictoryPetals(reducedMotion: Boolean) {
         if (reducedMotion) return
-        val pf = MeadowLayout.playfieldRect
+        val pf = MeadowLayout.activeChrome.playfieldRect
         for (i in 0 until 24) {
             val px = pf.x + nextUnitFloat() * pf.w
             val py = pf.y + pf.h * (0.35f + nextUnitFloat() * 0.65f)
@@ -195,7 +195,8 @@ class MeadowWorldRenderer(
         settings: GameSettings,
         colors: ThemeGdxColors,
     ) {
-        val pf = MeadowLayout.playfieldRect
+        val chrome = MeadowLayout.activeChrome
+        val pf = chrome.playfieldRect
         // Playfield frame container
         GameUiPrimitives.enableAlphaBlend()
         shapes.begin(ShapeRenderer.ShapeType.Filled)
@@ -300,7 +301,7 @@ class MeadowWorldRenderer(
                             batch = batch,
                             font = sprites.font,
                             layout = glyphLayout,
-                            text = cell.adjacentBees.toString(),
+                            text = NUMERAL_STRINGS[cell.adjacentBees.coerceIn(0, NUMERAL_STRINGS.lastIndex)],
                             centerX = rx + rw * 0.5f,
                             centerY = ry + rh * 0.5f,
                             scale = numScale,
@@ -450,7 +451,7 @@ class MeadowWorldRenderer(
 
         // Hint caption banner floating cleanly at top of playfield
         if (hint != null && sim.phase == GamePhase.PLAYING) {
-            val banner = MeadowLayout.hintBannerRect
+            val banner = chrome.hintBannerRect
             GameUiPrimitives.enableAlphaBlend()
             shapes.begin(ShapeRenderer.ShapeType.Filled)
             GameUiPrimitives.drawCard(shapes, banner, colors.surfaceHud, colors.accentHoney, radius = 12f, borderWidth = 2f)
@@ -565,5 +566,6 @@ class MeadowWorldRenderer(
     companion object {
         private const val MAX_PARTICLES = 64
         private const val MAX_CELLS = 16 * 24
+        private val NUMERAL_STRINGS = arrayOf("", "1", "2", "3", "4", "5", "6", "7", "8")
     }
 }
